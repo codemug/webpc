@@ -84,10 +84,10 @@ apps:
     sources:
       - type: github-release
         repo: storytold/deckcraft
-        tag: v0.18.1
+        tag: v0.19.1
         asset: deckcraft-web-*.zip
-        url: https://github.com/storytold/deckcraft/releases/download/v0.18.1/deckcraft-web-0.18.1.zip
-        sha256: 3196e537fcfab538aaa2e88584bc74e29bb584459b916ab584ac22fbafe32db5
+        url: https://github.com/storytold/deckcraft/releases/download/v0.19.1/deckcraft-web-0.19.1.zip
+        sha256: 28fcde83be9e5b3020c05af980c252c8ef4d21b4717baaf04efde20f7dc5bf86
         upgrade: auto
   - id: terminal
     enabled: true
