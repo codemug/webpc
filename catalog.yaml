@@ -562,10 +562,10 @@ apps:
     sources:
       - type: github-release
         repo: storytold/effectcraft
-        tag: v0.24.1
+        tag: v0.26.0
         asset: effectcraft-web-*.zip
-        url: https://github.com/storytold/effectcraft/releases/download/v0.24.1/effectcraft-web-0.24.1.zip
-        sha256: 8adc985f345d73207abc69a27938905aba1729b63c6c9b332d0244a7567424f1
+        url: https://github.com/storytold/effectcraft/releases/download/v0.26.0/effectcraft-web-0.26.0.zip
+        sha256: 90a61a506926a33ea283c4949bbb3eb0856373e91dae989dd5ce2b213e663c9a
         upgrade: auto
   - id: materialcraft
     enabled: true
