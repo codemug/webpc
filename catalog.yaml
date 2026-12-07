@@ -253,8 +253,8 @@ apps:
     sources:
       - type: npm-tarball
         package: "@goodtools/wiregasm"
-        version: 2.0.0
-        integrity: sha512-pAt6nckRGu8A1EDO0c0n6sXDtIZGLAWDdeeKiQDwtFxOP1RvKmyNE3okFKJkC9ex0/x2afuvYYMGWJCxepku/w==
+        version: 2.0.1
+        integrity: sha512-cgNo4WjsKvYzqZ6vfjXiUdvENFMbj4WOGrc7Y5bCjS6t2ax3ZH1hw4PRnwYq3IOZPNHEcgiQRf53iYjNxZ7o8g==
         upgrade: auto
   - id: ai-agent
     enabled: true
