@@ -412,10 +412,10 @@ apps:
     sources:
       - type: github-release
         repo: storytold/soundcraft
-        tag: v0.20.1
+        tag: v0.21.0
         asset: soundcraft-web-*.zip
-        url: https://github.com/storytold/soundcraft/releases/download/v0.20.1/soundcraft-web-0.20.1.zip
-        sha256: ca7c03c53cf4b7ec9ae26ef2cbde5d86566d006127040fe694fb95f9773a34e4
+        url: https://github.com/storytold/soundcraft/releases/download/v0.21.0/soundcraft-web-0.21.0.zip
+        sha256: ab702786b24d2fcfde729825b606500f7ff602bd5c41552599e052a82eadd4e7
         upgrade: auto
   - id: beepbox
     enabled: true
