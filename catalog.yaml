@@ -487,10 +487,10 @@ apps:
     sources:
       - type: github-release
         repo: storytold/cadcraft
-        tag: v0.20.1
+        tag: v0.21.0
         asset: cadcraft-web-*.zip
-        url: https://github.com/storytold/cadcraft/releases/download/v0.20.1/cadcraft-web-0.20.1.zip
-        sha256: 300e870c50b66d371055915ba95e3ddbfd4c45431466d5214743b5dcab95a0e1
+        url: https://github.com/storytold/cadcraft/releases/download/v0.21.0/cadcraft-web-0.21.0.zip
+        sha256: 196dcb94489b088079790378ee331765d7abf4738da262563ceb08019b408ee3
         upgrade: auto
   - id: vectorcraft
     enabled: true
