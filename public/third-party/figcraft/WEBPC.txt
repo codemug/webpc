@@ -1,5 +1,5 @@
-FigCraft 0.18.1
-Upstream: https://github.com/storytold/figcraft/tree/v0.18.1
-Release: https://github.com/storytold/figcraft/releases/download/v0.18.1/figcraft-web-0.18.1.zip
-SHA-256: 2fbeb93f5022b0a7cc9d8528f1ed7e2b54c94d213ef79e65128aa898c399f02b
+FigCraft 0.19.0
+Upstream: https://github.com/storytold/figcraft/tree/v0.19.0
+Release: https://github.com/storytold/figcraft/releases/download/v0.19.0/figcraft-web-0.19.0.zip
+SHA-256: db0ac66af79f44a65d6f797d9687b82f0318f1d8d0e82f0ed6902d4874658302
 Official WASM, JavaScript and embedded assets are preserved. WebPC injects a shared audio guard (webpc-audio-guard.js) and a small entry script (webpc-bootstrap.js) for storage safety, focus, session handling and the SoundCraft Enable-audio gate. Precompressed siblings and hosting-specific header templates are omitted. See docs/webpc/craft-apps.md.

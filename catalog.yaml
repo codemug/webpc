@@ -362,10 +362,10 @@ apps:
     sources:
       - type: github-release
         repo: storytold/figcraft
-        tag: v0.18.1
+        tag: v0.19.0
         asset: figcraft-web-*.zip
-        url: https://github.com/storytold/figcraft/releases/download/v0.18.1/figcraft-web-0.18.1.zip
-        sha256: 2fbeb93f5022b0a7cc9d8528f1ed7e2b54c94d213ef79e65128aa898c399f02b
+        url: https://github.com/storytold/figcraft/releases/download/v0.19.0/figcraft-web-0.19.0.zip
+        sha256: db0ac66af79f44a65d6f797d9687b82f0318f1d8d0e82f0ed6902d4874658302
         upgrade: auto
   - id: pdfcraft
     enabled: true
