@@ -66,6 +66,7 @@ body { margin: 0; }
 .pc-icon-figcraft { --from: #f472b6; --to: #be185d; }
 .pc-icon-soundcraft { --from: #f43f5e; --to: #9f1239; }
 .pc-icon-beepbox { --from: #e879f9; --to: #a21caf; }
+.pc-icon-emulatorjs { --from: #38bdf8; --to: #0369a1; }
 .pc-icon-filmcraft { --from: #fb923c; --to: #c2410c; }
 .pc-icon-cadcraft { --from: #fda4af; --to: #881337; }
 .pc-icon-vectorcraft { --from: #f87171; --to: #b91c1c; }

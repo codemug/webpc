@@ -12,6 +12,7 @@ import { Script } from 'node:vm';
 import { fileURLToPath } from 'node:url';
 import { join } from 'node:path';
 import { loadCatalog, appSources, isEnabled } from '../catalog/catalog.mjs';
+import { SYSTEMS as EMULATORJS_SYSTEMS } from './emulatorjs/systems.js';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const cache = join(root, 'node_modules/.cache/webpc/static');
@@ -30,7 +31,8 @@ export function rowFingerprint(source, injected = []) {
 }
 
 // Row shape: id, title, notice (WEBPC.txt body), optional tweak (payloadDir) => {}, optional
-// inject { name, src }. Version, URL, SHA-256, upstream and the licence pin come from
+// inject { name, src } or a list of them (written into the payload after the tweak), optional keep
+// (archive paths: extract only these, and fail if one is missing; needed for big releases). Version, URL, SHA-256, upstream and the licence pin come from
 // catalog.yaml and are merged in by staticPlan (imported by other preparers for
 // rowFingerprint, so nothing here may run at import time).
 export const staticApps = [
@@ -46,7 +48,44 @@ export const staticApps = [
     inject: { name: 'webpc-audio-guard.js', src: 'scripts/pc/static-apps/audio-guard.js' },
     tweak: tweakBeepBox,
   },
+  {
+    id: 'emulatorjs',
+    title: 'EmulatorJS',
+    notice: 'Official release archive (GPL-3.0), of which WebPC ships only the loader, the minified frontend, the archive helpers (game .zip, .7z and .rar files) and the Nintendo 64 (mupen64plus_next), Super Nintendo (snes9x) and PlayStation (pcsx_rearmed) cores, each core in both builds EmulatorJS picks between (WebGL 2 and the legacy WebGL 1 build, which snes9x uses by default), so it never falls back to the EmulatorJS CDN for a core. The threaded cores are left out: EmulatorJS only asks for them when EJS_threads is set, which WebPC never does. Each core\'s licence is in cores/ (snes9x is licensed for non-commercial use only). WebPC replaces the upstream demo page with its own picker page (webpc-player.js), which starts EmulatorJS on a game file the user opens; the file stays in the browser, as a blob: URL. It sets an English UI without translation downloads, and injects webpc-audio-guard.js so the WebPC wrapper can suspend audio when its window closes. EmulatorJS checks its CDN for a newer version only on localhost; netplay is off unless the page sets two debug flags, which WebPC does not. WebPC ships no games and no BIOS files. See docs/webpc/static-apps.md.',
+    keep: emulatorjsFiles(),
+    inject: [
+      { name: 'webpc-audio-guard.js', src: 'scripts/pc/static-apps/audio-guard.js' },
+      { name: 'index.html', src: 'scripts/pc/emulatorjs/index.html' },
+      { name: 'webpc-player.js', src: 'scripts/pc/emulatorjs/player.js' },
+      { name: 'webpc-systems.js', src: 'scripts/pc/emulatorjs/systems.js' },
+    ],
+    tweak: emulatorjsCoreLicences,
+  },
 ];
+
+// The EmulatorJS release files WebPC ships (archive paths): see the emulatorjs row's notice.
+export function emulatorjsFiles(systems = EMULATORJS_SYSTEMS) {
+  const cores = Object.values(systems).map(s => s.core);
+  return [
+    'LICENSE', 'docs/Logo.png',
+    'data/loader.js', 'data/emulator.min.js', 'data/emulator.min.css', 'data/version.json',
+    ...['extract7z.js', 'extractzip.js', 'libunrar.js', 'libunrar.wasm'].map(f => `data/compression/${f}`),
+    ...cores.flatMap(core => [`data/cores/${core}-wasm.data`, `data/cores/${core}-legacy-wasm.data`, `data/cores/reports/${core}.json`]),
+  ];
+}
+
+// Each core package (.data, a 7z archive) carries its licence; copy it out where notices() finds it.
+async function emulatorjsCoreLicences(payload) {
+  for (const { core } of Object.values(EMULATORJS_SYSTEMS)) {
+    const out = join(payload, 'cores');
+    const tmp = join(payload, `.licence-${core}`);
+    await mkdir(tmp, { recursive: true });
+    extractArchive(join(payload, `data/cores/${core}-wasm.data`), tmp, ['license.txt']);
+    await mkdir(out, { recursive: true });
+    await copyFile(join(tmp, 'license.txt'), join(out, `${core}.LICENSE.txt`)).catch(() => { throw new Error(`emulatorjs: ${core} core has no license.txt; upstream changed, refusing to prepare.`); });
+    await rm(tmp, { recursive: true, force: true });
+  }
+}
 
 // Pure (unit-tested): every enabled row merged with its catalog pin. Rows whose release ZIP
 // ships no licence file get the repo licence fetched from the raw tag path, pinned by SHA-256.
@@ -91,6 +130,27 @@ async function tweakBeepBox(payload) {
   await writeFile(playerHtml, playerText.replace(font, ''));
 }
 
+// .zip releases go through unzip; .7z through 7z (Linux CI: p7zip-full) or bsdtar (macOS), whichever is installed.
+const sevenZipTool = (() => {
+  let tool;
+  return () => tool ??= ['7z', 'bsdtar'].find(name => { try { execFileSync(name, name === '7z' ? ['i'] : ['--version'], { stdio: 'ignore' }); return true; } catch { return false; } })
+    ?? (() => { throw new Error('a .7z release needs 7z or bsdtar on PATH'); })();
+})();
+
+export function listArchive(file) {
+  if (file.endsWith('.zip')) return execFileSync('unzip', ['-Z1', file], { encoding: 'utf8' }).trim().split('\n');
+  if (sevenZipTool() === 'bsdtar') return execFileSync('bsdtar', ['-tf', file], { encoding: 'utf8', maxBuffer: 64 << 20 }).trim().split('\n');
+  // -slt prints a "Path = name" line per entry; with -ba it skips the archive's own header block.
+  return execFileSync('7z', ['l', '-ba', '-slt', file], { encoding: 'utf8', maxBuffer: 64 << 20 }).split('\n').filter(line => line.startsWith('Path = ')).map(line => line.slice(7).trim());
+}
+
+// Extract the named entries (all when names is empty) into dest.
+export function extractArchive(file, dest, names = []) {
+  if (file.endsWith('.zip')) return execFileSync('unzip', ['-q', file, ...names, '-d', dest]);
+  if (sevenZipTool() === 'bsdtar') return execFileSync('bsdtar', ['-xf', file, '-C', dest, ...names]);
+  return execFileSync('7z', ['x', '-y', '-bso0', '-bsp0', `-o${dest}`, file, ...names]);
+}
+
 async function notices(dir, target, relative = '') {
   for (const entry of await readdir(dir, { withFileTypes: true })) {
     const path = join(dir, entry.name), rel = join(relative, entry.name);
@@ -103,7 +163,8 @@ async function notices(dir, target, relative = '') {
 }
 
 async function prepare(app) {
-  const injected = app.inject ? [await readFile(join(root, app.inject.src), 'utf8')] : [];
+  const injects = [].concat(app.inject ?? []);
+  const injected = await Promise.all(injects.map(file => readFile(join(root, file.src), 'utf8')));
   const fingerprint = rowFingerprint(preparerSource, injected);
   const output = join(root, 'public/pc/vendor', app.id);
   const marker = join(output, '.release.json');
@@ -113,7 +174,7 @@ async function prepare(app) {
     if (installed.sha256 === app.sha256 && installed.fingerprint === fingerprint) { console.log(`${app.title} ${app.version} already prepared.`); return; }
   } catch { /* First build or incomplete cache: verify and extract below. */ }
   await mkdir(cache, { recursive: true });
-  const zip = join(cache, `${app.id}-${app.version}.zip`);
+  const zip = join(cache, `${app.id}-${app.version}${app.url.endsWith('.7z') ? '.7z' : '.zip'}`);
   let bytes;
   try { bytes = await readFile(zip); } catch {
     console.log(`Downloading ${app.title} ${app.version}…`);
@@ -123,19 +184,21 @@ async function prepare(app) {
   }
   if (createHash('sha256').update(bytes).digest('hex') !== app.sha256) throw new Error(`${app.id}: checksum mismatch; no assets replaced.`);
   await writeFile(zip, bytes);
-  const names = execFileSync('unzip', ['-Z1', zip], { encoding: 'utf8' }).trim().split('\n');
+  const names = listArchive(zip);
   if (names.some(isUnsafeArchivePath)) throw new Error(`${app.id}: unsafe archive path`);
+  const missing = (app.keep ?? []).filter(name => !names.includes(name));
+  if (missing.length) throw new Error(`${app.id}: not in the release archive: ${missing.join(', ')}; upstream changed, refusing to prepare.`);
   await mkdir(join(root, 'public/pc/vendor'), { recursive: true });
   const stage = `${output}.staging-${process.pid}`;
   await mkdir(stage, { recursive: true });
   try {
-    execFileSync('unzip', ['-q', zip, '-d', stage]);
+    extractArchive(zip, stage, app.keep ?? []);
     // Payload is the single top-level directory when the zip wraps one (__MACOSX junk aside), otherwise the zip root.
     const entries = (await readdir(stage, { withFileTypes: true })).filter(entry => entry.name !== '__MACOSX');
     const payload = entries.length === 1 && entries[0].isDirectory() ? join(stage, entries[0].name) : stage;
-    try { await access(join(payload, 'index.html')); } catch { throw new Error(`${app.id}: index.html not found in zip payload`); }
     if (app.tweak) await app.tweak(payload);
-    if (app.inject) await writeFile(join(payload, app.inject.name), injected[0]);
+    for (const [i, file] of injects.entries()) await writeFile(join(payload, file.name), injected[i]);
+    try { await access(join(payload, 'index.html')); } catch { throw new Error(`${app.id}: index.html not found in the release payload`); }
     const thirdParty = join(root, 'public/third-party', app.id);
     await mkdir(thirdParty, { recursive: true });
     await notices(payload, thirdParty);
