@@ -442,6 +442,32 @@ apps:
           path: LICENSE.md
           sha256: 11bda08d0a35daa31dea162bce1aeaae999938fe7bddabd9709602c28af998ef
         upgrade: auto
+  - id: emulatorjs
+    enabled: true
+    title: EmulatorJS
+    category: Games
+    keywords: [ emulator, retroarch, games, retro, console, n64, nintendo 64, snes, super nintendo, ps1, psx, playstation, rom ]
+    description: Play your own Nintendo 64, Super Nintendo and PlayStation games.
+    src: /pc/apps/emulatorjs/
+    kind: iframe
+    loadTimeout: 45000
+    width: 1024
+    height: 800
+    # The cores are RetroArch's libretro cores, built to wasm by github.com/EmulatorJS/build
+    # (README.md:23, after its build_env.sh sets up emsdk).
+    wasm:
+      build: "source ./.emsdk/emsdk_env.sh && bash build.sh"
+    icon:
+      from: release
+      path: docs/Logo.png
+    sources:
+      - type: github-release
+        repo: EmulatorJS/EmulatorJS
+        tag: v4.2.3
+        asset: "*.7z"
+        url: https://github.com/EmulatorJS/EmulatorJS/releases/download/v4.2.3/4.2.3.7z
+        sha256: 07d451bc06fa3ad04ab30d9b94eb63ac34ad0babee52d60357b002bde8f3850b
+        upgrade: manual
   - id: filmcraft
     enabled: true
     title: FilmCraft

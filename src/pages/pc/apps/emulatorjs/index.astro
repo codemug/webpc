@@ -1,0 +1,11 @@
+---
+import UtilityLayout from '../../../../components/pc/UtilityLayout.astro';
+import {loadCatalog,appSources} from '../../../../../scripts/catalog/catalog.mjs';
+const version=String(appSources(loadCatalog(),'emulatorjs','github-release')[0].tag).replace(/^v/,'');
+---
+<UtilityLayout title="EmulatorJS">
+  <header><h1>EmulatorJS</h1><button id="emulatorjs-new" hidden>Open another game</button><a href="/third-party/emulatorjs/LICENSE" target="_blank" rel="noopener">Licences</a></header>
+  <p class="utility-note">Version {version} · RetroArch's Nintendo 64, Super Nintendo and PlayStation cores, running entirely in your browser. Bring your own game files: WebPC ships no games. Saves and save states stay in this browser. Keyboard and gamepads work; the controls are in EmulatorJS's settings. Closing this window pauses the game.</p>
+  <main class="utility-frame"><iframe id="emulatorjs-frame" title="EmulatorJS" src="/pc/vendor/emulatorjs/index.html" allow="gamepad; fullscreen; autoplay"></iframe><div class="utility-loading" id="emulatorjs-loading" role="status"><span id="emulatorjs-status">Loading EmulatorJS…</span><button id="emulatorjs-retry" hidden>Retry</button></div></main>
+  <script>import '../../../../scripts/pc/apps/emulatorjs.mjs';</script>
+</UtilityLayout>

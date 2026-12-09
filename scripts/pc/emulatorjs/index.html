@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EmulatorJS</title>
+<link rel="icon" href="./docs/Logo.png">
+<!-- WebPC's page for EmulatorJS (replaces the upstream demo page): pick a game file, then start EmulatorJS on it. -->
+<script src="./webpc-audio-guard.js"></script>
+<style>
+  :root { color-scheme: dark; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+  html, body { margin: 0; height: 100%; background: #111318; color: #e8eaf0; }
+  #webpc-picker { box-sizing: border-box; max-width: 36rem; margin: 0 auto; padding: 2.5rem 1.5rem; }
+  #webpc-picker h1 { font-size: 1.4rem; margin: 0 0 .5rem; }
+  #webpc-picker p { line-height: 1.5; color: #c3c7d2; }
+  .webpc-row { display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; margin: 1.5rem 0 1rem; }
+  label { font-size: .95rem; }
+  select { font: inherit; padding: .45rem .6rem; border-radius: 6px; border: 1px solid #3a3f4c; background: #1b1e26; color: inherit; }
+  .webpc-open { display: inline-block; padding: .55rem 1rem; border-radius: 6px; background: #3d6df2; color: #fff; font-weight: 600; cursor: pointer; }
+  .webpc-open:focus-within { outline: 2px solid #9db7ff; outline-offset: 2px; }
+  .webpc-open input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+  #webpc-error { color: #ffb4a8; }
+  .webpc-hint { font-size: .85rem; }
+  #game { width: 100%; height: 100%; }
+  body:not([data-state="picking"]) #webpc-picker { display: none; }
+</style>
+</head>
+<body data-state="picking">
+<main id="webpc-picker">
+  <h1>Play a game</h1>
+  <p>Open a Nintendo 64, Super Nintendo or PlayStation game file from this computer. It stays in this browser: nothing is uploaded.</p>
+  <div class="webpc-row">
+    <label for="webpc-system">Console</label>
+    <select id="webpc-system"><option value="">Detect from the file</option></select>
+    <label class="webpc-open">Open game file…<input type="file" id="webpc-file"></label>
+  </div>
+  <p id="webpc-error" role="alert" hidden></p>
+  <p class="webpc-hint">Nintendo 64: .z64, .n64, .v64. Super Nintendo: .sfc, .smc. PlayStation: .bin, .iso, .chd, .pbp. A .zip or .7z of one game works too; choose its console first. For a PlayStation game made of .cue and .bin files, zip them together.</p>
+  <p class="webpc-hint">WebPC ships no games and no BIOS files. PlayStation games run on the emulator's built-in BIOS, which plays most games. Saves stay in this browser.</p>
+</main>
+<div id="game"></div>
+<script type="module" src="./webpc-player.js"></script>
+</body>
+</html>
