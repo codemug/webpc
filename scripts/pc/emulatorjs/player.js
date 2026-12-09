@@ -1,6 +1,8 @@
 // WebPC's EmulatorJS player: the user picks a game file, the console comes from the choice or the
 // file's extension, then EmulatorJS starts on that file from a blob: URL (the file never leaves the
 // browser). body[data-state] is picking, loading or running, for the WebPC wrapper and the checks.
+// It is unset until this module has wired the picker: the picker stays hidden and the wrapper keeps
+// its loading screen until then, so a file chosen early is never dropped.
 import { SYSTEMS, pickSystem, ACCEPT } from './webpc-systems.js';
 
 const select = document.querySelector('#webpc-system');
@@ -46,3 +48,5 @@ input.addEventListener('change', () => {
   error.hidden = true;
   start(file, picked.system);
 });
+
+document.body.dataset.state = 'picking';
