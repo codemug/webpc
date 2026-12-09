@@ -141,3 +141,13 @@ test('a .7z release lists its entries and extracts only the named ones', t => {
     assert.ok(!existsSync(join(out, 'data/cores/b-wasm.data')), 'an entry not named stays in the archive');
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
+
+test('the EmulatorJS picker shows only once its script listens for the file', () => {
+  const html = readFileSync(new URL('../scripts/pc/emulatorjs/index.html', import.meta.url), 'utf8');
+  const player = readFileSync(new URL('../scripts/pc/emulatorjs/player.js', import.meta.url), 'utf8');
+  assert.doesNotMatch(html, /<body[^>]*data-state/, 'the page starts with no state, so the wrapper waits');
+  assert.match(html, /body:not\(\[data-state="picking"\]\) #webpc-picker \{ display: none; \}/, 'the picker is hidden until the state is picking');
+  const listens = player.indexOf("input.addEventListener('change'");
+  const ready = player.lastIndexOf("document.body.dataset.state = 'picking'"); // the error path resets to picking earlier in the file
+  assert.ok(listens > 0 && ready > listens, 'picking is set after the change listener is attached');
+});
