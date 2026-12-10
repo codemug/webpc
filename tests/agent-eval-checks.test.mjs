@@ -12,7 +12,7 @@ import {
 /** The shared kind list covers the old task kinds and the five journey kinds. */
 test('CHECK_KINDS covers the old task kinds and the journey kinds', () => {
   const kinds = new Set(CHECK_KINDS);
-  for (const kind of ['window_open', 'theme', 'file_exists', 'file_contains', 'cell', 'docs_text_contains', 'excalidraw_count_at_least', 'cyberchef_output', 'terminal_output']) assert.ok(kinds.has(kind), `missing old kind ${kind}`);
+  for (const kind of ['window_open', 'theme', 'file_exists', 'file_contains', 'cell', 'wordcraft_text_contains', 'excalidraw_count_at_least', 'cyberchef_output', 'terminal_output']) assert.ok(kinds.has(kind), `missing old kind ${kind}`);
   for (const kind of ['file_matches', 'answer_contains', 'answer_matches', 'tool_result', 'craft_request', 'read_tool']) assert.ok(kinds.has(kind), `missing new kind ${kind}`);
 });
 
@@ -25,7 +25,7 @@ test('validateCheck accepts well-formed checks and rejects broken shapes', () =>
     ['file_contains', { path: 'a.txt', text: 'hi' }],
     ['file_matches', { path: 'a.txt', regex: '^hi' }],
     ['cell', { app: 'gridcraft', cell: 'A1', input: 'x' }],
-    ['docs_text_contains', 'hello'],
+    ['wordcraft_text_contains', 'hello'],
     ['excalidraw_count_at_least', 2],
     ['cyberchef_output', 'ok'],
     ['terminal_output', 'ok'],
@@ -36,7 +36,7 @@ test('validateCheck accepts well-formed checks and rejects broken shapes', () =>
     ['tool_result', { tool: 'pdfcraft.text_find', contains: '4821' }], // no path: over the whole result
     ['craft_request', { app: 'gridcraft', method: 'cell.get', params: { cell: 'A1' }, expect: { path: 'input', equals: 'x' } }],
     ['craft_request', { app: 'lightcraft', method: 'library.info', expect: { path: 'count', at_least: 1 } }],
-    ['docs_text_contains', { text: 'Hello', exact: true }],
+    ['wordcraft_text_contains', { text: 'Hello', exact: true }],
     ['terminal_output', { text: 'ok' }],
     ['answer_contains', { text: '42', exact: true }],
     ['file_contains', { path: 'a.txt', text: 'hi', exact: true }],

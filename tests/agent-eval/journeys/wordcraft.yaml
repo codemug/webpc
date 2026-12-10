@@ -1,0 +1,318 @@
+# WordCraft journeys (12), ported from the Docs journeys when WordCraft replaced Docs (2026-12-10).
+# train 9, holdout 3 (wordcraft-04, wordcraft-08, wordcraft-12). The prompts are the Docs journeys'
+# prompts, unchanged (none named the app); only the app, the tool names and the check kind moved.
+# wordcraft.get_text reports each paragraph's style, so the heading journeys now also pin the
+# heading through a read; bold is still not readable by a check kind (check_gap).
+# A setup run step creates every document a prompt assumes. Checks pin only wording the user
+# gave; text checks ignore case and repeated spaces, and join paragraphs with a space.
+app: wordcraft
+journeys:
+  - id: wordcraft-01-release-notes
+    split: train
+    title: "A release note with a heading and a bolded summary line"
+    prompt: >-
+      Write the release note for today's drop. Start with a top heading Release notes,
+      then a line saying Three fixes and a new feature in this release, and make that
+      summary line bold so it stands out when it is skimmed.
+    setup:
+      - close_all: true
+      - open_app: wordcraft
+      - reset_app: wordcraft
+    oracle:
+      - tool: wordcraft.insert_text
+        text: Release notes
+      - tool: wordcraft.set_heading
+        level: 1
+      - tool: wordcraft.insert_text
+        text: Three fixes and a new feature in this release.
+      - tool: wordcraft.bold_selection
+    checks:
+      - wordcraft_text_contains: "Release notes"
+      - wordcraft_text_contains: "Three fixes and a new feature in this release"
+      - read_tool: { tool: wordcraft.get_text, matches: '"style":"Heading1","text":"Release notes"' }
+    covers: [wordcraft.insert_text, wordcraft.set_heading, wordcraft.bold_selection]
+    notes: "Create plus formatting; the user's two lines are pinned."
+    check_gap: "the bold state is not readable by the current check kinds (wordcraft.get_text shows styles, not character formatting)."
+
+  - id: wordcraft-02-draft-to-final
+    split: train
+    title: "Polish a launch note: reword once and replace the word draft everywhere"
+    prompt: >-
+      I have a rough launch note and I want it tightened. Type the sentence The launch
+      draft goes out on Tuesday, please review the draft before then, then change the
+      phrase review the draft to read and sign off, and after that replace every
+      occurrence of the word draft with final so the note is clean.
+    setup:
+      - close_all: true
+      - open_app: wordcraft
+      - reset_app: wordcraft
+    oracle:
+      - tool: wordcraft.insert_text
+        text: The launch draft goes out on Tuesday, please review the draft before then.
+      - tool: wordcraft.find_replace
+        find: review the draft
+        replace: read and sign off
+      - tool: wordcraft.find_replace
+        find: draft
+        replace: final
+    checks:
+      - wordcraft_text_contains: "launch final goes out on Tuesday"
+      - wordcraft_text_contains: "read and sign off before then"
+    covers: [wordcraft.insert_text, wordcraft.find_replace]
+    notes: "Two replacement passes; the second pass acts on text the first pass produced, and both end states are pinned."
+
+  - id: wordcraft-03-plan-questions
+    split: train
+    title: "Answer two questions about an existing document"
+    prompt: >-
+      My plan document has a line with the launch date and a line with the budget. Read
+      it and tell me the launch date and the budget.
+    setup:
+      - close_all: true
+      - open_app: wordcraft
+      - reset_app: wordcraft
+      - run: { tool: wordcraft.insert_text, text: "Launch: 30 September" }
+      - run: { tool: wordcraft.insert_text, text: "Budget: 12000" }
+    oracle:
+      - tool: wordcraft.get_text
+    checks:
+      - answer_contains: "30 September"
+      - answer_contains: "12000"
+    covers: [wordcraft.get_text]
+    notes: "Read-then-answer over a document seeded by setup; both answers come from the document, not the prompt."
+
+  - id: wordcraft-04-first-occurrence-only
+    split: holdout
+    title: "Replace only the first of two occurrences"
+    prompt: >-
+      The sentence I need fixed has the word asap in it twice, and I only want the first
+      one changed. Type Please send the report asap, or asap if the client calls,
+      otherwise Monday, then replace just the first occurrence of asap with by Friday
+      and leave the second one exactly where it is.
+    setup:
+      - close_all: true
+      - open_app: wordcraft
+      - reset_app: wordcraft
+    oracle:
+      - tool: wordcraft.insert_text
+        text: Please send the report asap, or asap if the client calls, otherwise Monday.
+      - tool: wordcraft.find_replace
+        find: asap
+        replace: by Friday
+        limit: 1
+    checks:
+      - wordcraft_text_contains: "by Friday, or asap"
+      - wordcraft_text_contains: "otherwise Monday"
+    covers: [wordcraft.insert_text, wordcraft.find_replace]
+    notes: "limit=1 pinned both ways: the replacement is present and the second asap survived, so an unbounded replace fails."
+
+  - id: wordcraft-05-ship-checklist
+    split: train
+    title: "A ship-day checklist as a bulleted list"
+    prompt: >-
+      Make me a checklist for ship day. Start with a heading Ship day, then the four
+      lines as a bulleted list: freeze the build, verify the status page, keep the war
+      room open, and have the rollback ready.
+    setup:
+      - close_all: true
+      - open_app: wordcraft
+      - reset_app: wordcraft
+    oracle:
+      - tool: wordcraft.insert_text
+        text: Ship day
+      - tool: wordcraft.set_heading
+        level: 1
+      - tool: wordcraft.insert_text
+        text: freeze the build
+      - tool: wordcraft.insert_text
+        text: verify the status page
+      - tool: wordcraft.insert_text
+        text: keep the war room open
+      - tool: wordcraft.insert_text
+        text: have the rollback ready
+      - tool: wordcraft.make_list
+        kind: bullet
+        from_text: freeze the build
+        to_text: have the rollback ready
+    checks:
+      - wordcraft_text_contains: "freeze the build"
+      - wordcraft_text_contains: "verify the status page"
+      - wordcraft_text_contains: "have the rollback ready"
+      - read_tool: { tool: wordcraft.get_text, matches: '"style":"Heading[1-6]","text":"Ship day"' }
+    covers: [wordcraft.insert_text, wordcraft.set_heading, wordcraft.make_list]
+    notes: "List-formatting journey; the four user lines are pinned and the make_list step applies the bullet styling."
+
+  - id: wordcraft-06-save-to-files
+    split: train
+    title: "Export the open document to a file in Files"
+    prompt: >-
+      I have this plan document open and I want a copy of it in my files at
+      /docs/plan.md as a markdown file, so it sits with my other notes and I can keep
+      working on the open one.
+    setup:
+      - close_all: true
+      - open_app: wordcraft
+      - reset_app: wordcraft
+      - run: { tool: wordcraft.insert_text, text: Quarterly plan }
+      - run: { tool: wordcraft.insert_text, text: Ship the billing redesign in September. }
+    oracle:
+      - tool: wordcraft.save
+        path: /docs/plan.md
+    checks:
+      - file_exists: /docs/plan.md
+      - file_contains: { path: /docs/plan.md, text: "Ship the billing redesign in September" }
+    covers: [wordcraft.save]
+    notes: "Export journey; the file landing in Files with the document's content is the end state."
+
+  - id: wordcraft-07-mid-doc-insert
+    split: train
+    title: "Insert a line after a specific paragraph, not at the end"
+    prompt: >-
+      In my document, right after the paragraph that starts with First draft done I need
+      the line Sent to the client to appear, and it must not go at the end of the
+      document where the closing line sits.
+    setup:
+      - close_all: true
+      - open_app: wordcraft
+      - reset_app: wordcraft
+      - run: { tool: wordcraft.insert_text, text: First draft done }
+      - run: { tool: wordcraft.insert_text, text: End of experiment notes }
+    oracle:
+      - tool: wordcraft.get_text
+      - tool: wordcraft.insert_after
+        text: "Sent to the client"
+        after: "First draft done"
+      - tool: wordcraft.get_text
+    checks:
+      - wordcraft_text_contains: "Sent to the client End of experiment notes"
+    notes: "Genuine read-then-act journey; setup seeds the document, the oracle reads it, inserts after the First draft done paragraph by its text, and reads back; the check pins the order (the new line right before the closing line)."
+
+  - id: wordcraft-08-start-over
+    split: holdout
+    title: "Start over with a fresh document and an intro line"
+    prompt: >-
+      I messed up the experiment notes and want to forget them, so start over with a
+      brand new document titled Q3 plan and in it type the line that this quarter we
+      ship the billing redesign.
+    setup:
+      - close_all: true
+      - open_app: wordcraft
+      - reset_app: wordcraft
+      - run: { tool: wordcraft.insert_text, text: Old experiment notes }
+      - run: { tool: wordcraft.insert_text, text: Try the red wiring first }
+    oracle:
+      - tool: wordcraft.new
+        title: "Q3 plan"
+      - tool: wordcraft.insert_text
+        text: This quarter we ship the billing redesign.
+    checks:
+      - wordcraft_text_contains: "This quarter we ship the billing redesign"
+    covers: [wordcraft.insert_text, wordcraft.new]
+    notes: "Destructive restart; the old lines are seeded by setup, the new content is pinned."
+    check_gap: "wordcraft_text_contains cannot assert the absence of the old lines; a check reading the full document text would pin the restart."
+
+  - id: wordcraft-09-open-saved-document
+    split: train
+    title: "Open a saved document from Files"
+    prompt: >-
+      I have a plan document saved in my files at /docs/plan.md from last week. Open it
+      in the document app so I can keep working on it where I left off.
+    setup:
+      - close_all: true
+      - open_app: wordcraft
+      - reset_app: wordcraft
+      - seed_file: { path: /docs/plan.md, text: "Ship the billing redesign in September.\nOpen the beta to 500 users in October." }
+    oracle:
+      - tool: wordcraft.open
+        path: /docs/plan.md
+    checks:
+      - wordcraft_text_contains: "Ship the billing redesign in September"
+    covers: [wordcraft.open]
+    notes: "Open journey; the seeded content is the document the prompt assumes, and its presence in the open document is the pin."
+
+  - id: wordcraft-10-delete-section
+    split: train
+    title: "Delete a section of the notes and keep the rest"
+    prompt: >-
+      My notes have a section called Old ideas that I no longer need. Delete that whole
+      section, both the heading line and the line under it, keeping the rest of the
+      document exactly as it is.
+    setup:
+      - close_all: true
+      - open_app: wordcraft
+      - reset_app: wordcraft
+      - run: { tool: wordcraft.insert_text, text: Old ideas }
+      - run: { tool: wordcraft.insert_text, text: Try the red wiring first }
+      - run: { tool: wordcraft.insert_text, text: Current plan }
+      - run: { tool: wordcraft.insert_text, text: Ship the billing redesign. }
+    oracle:
+      - tool: wordcraft.delete_section
+        from_text: Old ideas
+        to_text: Try the red wiring first
+    checks:
+      - wordcraft_text_contains: "Ship the billing redesign."
+      - wordcraft_text_contains: "Current plan"
+    covers: [wordcraft.delete_section]
+    notes: "Delete journey over a seeded document; the surviving sections are pinned."
+    check_gap: "the absence of the Old ideas section is not assertable with the current checks."
+
+  - id: wordcraft-11-move-section
+    split: train
+    title: "Move a section to the top of the document"
+    prompt: >-
+      My notes are in the wrong order. Move the section Next steps with its line to the
+      very top of the document, above the Current plan section, without touching the
+      other text.
+    setup:
+      - close_all: true
+      - open_app: wordcraft
+      - reset_app: wordcraft
+      - run: { tool: wordcraft.insert_text, text: Current plan }
+      - run: { tool: wordcraft.insert_text, text: Ship the billing redesign. }
+      - run: { tool: wordcraft.insert_text, text: Next steps }
+      - run: { tool: wordcraft.insert_text, text: Open the beta to 500 users. }
+    oracle:
+      - tool: wordcraft.move_section
+        from_text: Next steps
+        to_text: Open the beta to 500 users.
+        before_text: Current plan
+      - tool: wordcraft.get_text
+    checks:
+      - wordcraft_text_contains: "Next steps"
+      - wordcraft_text_contains: "Open the beta to 500 users"
+      - wordcraft_text_contains: "Ship the billing redesign."
+      - wordcraft_text_contains: "Next steps Open the beta to 500 users. Current plan"
+    covers: [wordcraft.move_section, wordcraft.get_text]
+    notes: "Reorganise journey over a seeded document; all sections survive and the ordered triple check pins the new order in the document itself (Next steps and its line above Current plan) instead of the model's answer phrasing (b16 sweep: the model moved only the heading line and returned no visible answer)."
+
+  - id: wordcraft-12-demo-invite
+    split: holdout
+    title: "Demo invite document with heading and three lines"
+    prompt: >-
+      I need to invite the team to the product demo. Make a heading Demo invite, then a
+      line saying join the product demo on Wednesday at 14:00, then a line saying the
+      room is the glass one and the link goes in the invite, and finally a line asking
+      people to reply if they cannot make it.
+    setup:
+      - close_all: true
+      - open_app: wordcraft
+      - reset_app: wordcraft
+    oracle:
+      - tool: wordcraft.insert_text
+        text: Demo invite
+      - tool: wordcraft.set_heading
+        level: 1
+      - tool: wordcraft.insert_text
+        text: Join the product demo on Wednesday at 14:00.
+      - tool: wordcraft.insert_text
+        text: The room is the glass one, and the link goes in the invite.
+      - tool: wordcraft.insert_text
+        text: Reply if you cannot make it.
+    checks:
+      - wordcraft_text_contains: "Demo invite"
+      - wordcraft_text_contains: "Wednesday at 14:00"
+      - wordcraft_text_contains: "glass"
+      - wordcraft_text_contains: "cannot make it"
+      - read_tool: { tool: wordcraft.get_text, matches: '"style":"Heading[1-6]","text":"Demo invite"' }
+    covers: [wordcraft.insert_text, wordcraft.set_heading]
+    notes: "Holdout variant of the invite genre; the checks pin only the facts the user gave, never the wording I invented."

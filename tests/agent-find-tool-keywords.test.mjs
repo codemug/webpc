@@ -21,15 +21,12 @@ test('inner vocabulary: an inner name returns the owning tool first', () => {
   assert.equal(top('SHA-256')[0], 'cyberchef.bake');
   assert.equal(top('vigenère decode')[0], 'cyberchef.bake', 'the non-ASCII op name is decoded from the vendor string form');
   assert.equal(top('md5')[0], 'cyberchef.bake');
-  // The spreadsheet function names (the query used to rank nettools.dns_lookup first on fuzzy "lookup").
+  // The spreadsheet function names (fuzzy "lookup" once ranked a DNS tool first).
   assert.equal(top('vlookup')[0], 'gridcraft.list_functions');
   assert.equal(top('xlookup')[0], 'gridcraft.list_functions');
   // The guest program names ("grep" and "install git" found nothing / ranked junk before A4).
   assert.equal(top('grep')[0], 'terminal.run');
   assert.equal(top('install git')[0], 'terminal.run');
-  // The packet protocol names (the display filter's inner vocabulary: "icmp" found nothing).
-  assert.equal(top('icmp')[0], 'packets.filter');
-  assert.equal(top('arp')[0], 'packets.filter');
 });
 
 test('A4 does not move the ranking of the representative queries that already worked', () => {

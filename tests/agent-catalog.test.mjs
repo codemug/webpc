@@ -67,7 +67,7 @@ const gridcraftPack = {
     }
   ]
 };
-const appChoices = (kind) => (kind === 'apps' ? ['gridcraft', 'docs'] : []);
+const appChoices = (kind) => (kind === 'apps' ? ['gridcraft', 'wordcraft'] : []);
 const bareTool = (name, over = {}) => ({
   name, purpose: 'A purpose line.', when: 'A when line.', params: {}, effect: 'read', ...over
 });

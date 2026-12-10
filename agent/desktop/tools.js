@@ -70,7 +70,7 @@ export const tools = [
     params: { app: APP },
     effect: 'change',
     needs: ['host'],
-    examples: [{ args: { app: 'docs' }, says: 'Switch to Docs' }],
+    examples: [{ args: { app: 'wordcraft' }, says: 'Switch to WordCraft' }],
     run: async (args, ctx) => call(ctx, host => host.focus(args.app), notOpenFix(args.app)),
   },
   {
@@ -110,7 +110,7 @@ export const tools = [
     params: { app: APP },
     effect: 'change',
     needs: ['host'],
-    examples: [{ args: { app: 'docs' }, says: 'Close Docs' }],
+    examples: [{ args: { app: 'wordcraft' }, says: 'Close WordCraft' }],
     run: async (args, ctx) => call(ctx, host => host.close(args.app)),
   },
   {
@@ -148,7 +148,7 @@ export const tools = [
     },
     effect: 'change',
     needs: ['host'],
-    examples: [{ args: { app: 'docs', width: 760, height: 480 }, says: 'Make Docs a smaller window' }],
+    examples: [{ args: { app: 'wordcraft', width: 760, height: 480 }, says: 'Make WordCraft a smaller window' }],
     run: async (args, ctx) => call(ctx, host => host.resize(args.app, args.width, args.height), notOpenFix(args.app)),
   },
   {

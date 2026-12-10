@@ -14,7 +14,7 @@ import { parseSkills, checkSkills } from '../src/apps/ai-agent/runtime/skills.mj
 const HERE = dirname(fileURLToPath(import.meta.url));
 const SKILLS_MD = readFileSync(join(HERE, '..', 'agent', 'files', 'skills.md'), 'utf8');
 // The same choices function scripts/agent/build.mjs builds the catalog with.
-const APP_IDS = ['gridcraft', 'docs', 'terminal', 'files'];
+const APP_IDS = ['gridcraft', 'wordcraft', 'terminal', 'files'];
 const choices = name => (name === 'apps' || name === 'windows' ? APP_IDS : []);
 const byName = name => tools.find(tool => tool.name === name);
 const runTool = (name, args, ctx) => byName(name).run(args, ctx);

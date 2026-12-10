@@ -1,0 +1,5 @@
+WordCraft 0.21.0
+Upstream: https://github.com/storytold/wordcraft/tree/v0.21.0
+Release: https://github.com/storytold/wordcraft/releases/download/v0.21.0/wordcraft-web-0.21.0.zip
+SHA-256: 56bb1f196094694004d5439115df44375d40f852d810f1506e2b443fa4451b3f
+Official WASM, JavaScript and embedded assets are preserved. WebPC injects a shared audio guard (webpc-audio-guard.js) and a small entry script (webpc-bootstrap.js) for storage safety, focus, session handling and the SoundCraft Enable-audio gate. Precompressed siblings and hosting-specific header templates are omitted. See docs/webpc/craft-apps.md.

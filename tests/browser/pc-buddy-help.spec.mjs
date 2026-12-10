@@ -99,7 +99,7 @@ test('the welcome is visual: no paragraph, at least 6 strip icons and the three 
   await openBuddy(page);
   await expect(frame(page).locator('#welcome p')).toHaveCount(0);
   // The strip icons are PNGs for the upstream apps and the desktop's inline-SVG
-  // glyphs for the built-in ones (docs, files, terminal, media, nettools, packets).
+  // glyphs for the built-in ones (files, terminal, media).
   expect(await frame(page).locator('#app-strip img, #app-strip svg').count()).toBeGreaterThanOrEqual(6);
   await expect(frame(page).locator('.examples button')).toHaveCount(3);
   await expect(frame(page).locator('.examples button', { hasText: 'Plan a budget' }))

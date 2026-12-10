@@ -148,7 +148,13 @@ export async function resetApp(page, id) {
   return page.evaluate(async ({ id, timeoutMs }) => {
     const wrapper = await window.pcHost.appWindow(id, { timeoutMs });
     if (id === 'gridcraft') { const win = wrapper.document.getElementById('editor').contentWindow; let api = null; for (let i = 0; i < 300 && !api; i++) { api = win.gridcraft; if (!api) await new Promise((r) => setTimeout(r, 100)); } await api.execute('file.new', {}); }
-    else if (id === 'docs') wrapper.webpcDocs.createDocument({ title: 'Untitled document', sections: [] });
+    else if (id === 'wordcraft') {
+      // A fresh blank document, with WordCraft's Home screen closed (it stays up after an API file.new).
+      const win = wrapper.document.getElementById('editor').contentWindow; let api = null;
+      for (let i = 0; i < 600 && !api; i++) { api = win.wordcraft; if (!api) await new Promise((r) => setTimeout(r, 100)); }
+      await api.execute('file.new', {});
+      if ((await api.request('ui.inspect', {}))?.ui?.backstage) await api.request('ui.key', { key: 'Escape' });
+    }
     else if (id === 'lightcraft') {
       // A throwaway library (the vendor's ?store=memory, craft/app.mjs:72 sets store=idb): every
       // journey starts from the first-run demo library, not from what earlier journeys imported.
@@ -173,7 +179,7 @@ export async function resetApp(page, id) {
     return { reset: id };
   }, { id, timeoutMs: READY_TIMEOUT });
 }
-const STATEFUL = new Set(['gridcraft', 'docs', 'excalidraw', 'lightcraft']);
+const STATEFUL = new Set(['gridcraft', 'wordcraft', 'excalidraw', 'lightcraft']);
 
 /** Open an app window with a fresh frame and wait until it posts pc:ready. Closing a window
  *  only hides it (desktop.js caches the iframe so pending saves finish), so without the reload
@@ -271,21 +277,22 @@ export async function checkCell(page, { app, cell, input }) {
   return { ok, detail: `${app}!${cell} ${ok ? '=' : '!='} ${JSON.stringify(input)}` };
 }
 
-export async function checkDocsContains(page, { text, exact }) {
+export async function checkWordcraftContains(page, { text, exact }) {
   const ok = await page.evaluate(async ({ text, exact, timeoutMs }) => {
     const host = window.pcHost;
     if (!host) return false;
     let wrapper;
-    try { wrapper = await host.appWindow('docs', { timeoutMs }); } catch { return false; }
-    const ed = wrapper?.webpcDocs;
-    const doc = ed?.getEditorRef?.()?.getState?.()?.doc;
-    if (!doc) return false;
-    let all = '';
-    doc.descendants((node) => { if (node.isText) all += node.text + ' '; });
+    try { wrapper = await host.appWindow('wordcraft', { timeoutMs }); } catch { return false; }
+    const api = wrapper?.document?.getElementById('editor')?.contentWindow?.wordcraft;
+    if (!api) return false;
+    let blocks;
+    try { ({ blocks } = await api.docInspect()); } catch { return false; }
+    // Paragraphs joined by a space, as a reader sees consecutive lines.
+    const all = (blocks ?? []).map((block) => block.text ?? '').join(' ');
     const norm = (s) => s.replace(/\s+/g, ' ').trim().toLowerCase();
     return (exact ? all : norm(all)).includes(exact ? text : norm(text));
   }, { text, exact: Boolean(exact), timeoutMs: READY_TIMEOUT });
-  return { ok, detail: `docs ${ok ? 'contains' : 'does not contain'} ${JSON.stringify(text)}` };
+  return { ok, detail: `wordcraft ${ok ? 'contains' : 'does not contain'} ${JSON.stringify(text)}` };
 }
 
 export async function checkExcalidrawCount(page, n) {
@@ -415,14 +422,14 @@ export function checkTerminalOutput(trace, expected) {
 /** Every check kind the runner and the journey schema test share, in one place. */
 export const CHECK_KINDS = [
   'window_open', 'theme', 'file_exists', 'file_contains', 'file_matches', 'cell',
-  'docs_text_contains', 'excalidraw_count_at_least', 'cyberchef_output', 'terminal_output',
+  'wordcraft_text_contains', 'excalidraw_count_at_least', 'cyberchef_output', 'terminal_output',
   'answer_contains', 'answer_matches', 'tool_result', 'craft_request', 'read_tool',
 ];
 
 /**
  * Validate one check's value part. Returns { ok: true, value } when the shape is right,
  * { ok: false, detail } when it is not. The runner and the journey schema test both use
- * this, so a well-formed check is defined in exactly one place. Text checks (docs_text_contains,
+ * this, so a well-formed check is defined in exactly one place. Text checks (wordcraft_text_contains,
  * file_contains, answer_contains, terminal_output) take a bare string, or { text, exact? }:
  * without exact the comparison ignores case and repeated whitespace (the regex kinds stay
  * as written; exact: true turns the normalisation off).
@@ -444,7 +451,7 @@ export function validateCheck(kind, value) {
     case 'window_open':
     case 'file_exists':
       return str(value) ? { ok: true, value } : { ok: false, detail: 'expects a non-empty string' };
-    case 'docs_text_contains':
+    case 'wordcraft_text_contains':
     case 'terminal_output':
     case 'answer_contains':
     case 'answer_matches': {
@@ -609,7 +616,7 @@ async function runNamedCheck(page, { trace, answer, buddy }, kind, value) {
     case 'file_contains': return checkFileContains(page, value);
     case 'file_matches': return checkFileMatches(page, value);
     case 'cell': return checkCell(page, value);
-    case 'docs_text_contains': return checkDocsContains(page, value);
+    case 'wordcraft_text_contains': return checkWordcraftContains(page, value);
     case 'excalidraw_count_at_least': return checkExcalidrawCount(page, value);
     case 'cyberchef_output': return checkCyberchefOutput(trace, value);
     case 'terminal_output': return checkTerminalOutput(trace, value);

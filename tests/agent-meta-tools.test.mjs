@@ -10,7 +10,7 @@ import { buildIndex, loadIndex } from '../src/apps/ai-agent/runtime/search.mjs';
 import { ToolError } from '../src/apps/ai-agent/runtime/args.mjs';
 import { createMetaTools, META_TOOL_NAMES, bareApp } from '../src/apps/ai-agent/runtime/meta-tools.mjs';
 
-const appChoices = (kind) => (kind === 'apps' ? ['gridcraft', 'docs', 'files'] : []);
+const appChoices = (kind) => (kind === 'apps' ? ['gridcraft', 'wordcraft', 'files'] : []);
 const desktopPack = {
   pack: { id: 'desktop', title: 'Desktop' },
   tools: [

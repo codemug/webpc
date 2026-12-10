@@ -14,7 +14,7 @@ const APP_KEYS = new Set([...DESKTOP_KEYS, 'enabled', 'icon', 'sources', 'wasm']
 const KINDS = new Set(['iframe', 'external', 'panel']);
 // Added before the wasm rule (2026-11-23). Do not add to this list: a new packaged app must build to wasm.
 // (These iframe apps ship no wasm module built from their own source: JavaScript apps, or WebPC's own pages.)
-export const LEGACY_NON_WASM = new Set(['docs', 'sqliteviz', 'files', 'cyberchef', 'nettools', 'beepbox', 'excalidraw']);
+export const LEGACY_NON_WASM = new Set(['sqliteviz', 'files', 'cyberchef', 'beepbox', 'excalidraw']);
 const HEX64 = /^[0-9a-f]{64}$/;
 // Keys each source type must have (plus `type`, `upgrade`); optional keys are listed after `|`.
 const SOURCE_KEYS = {

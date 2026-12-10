@@ -24,7 +24,7 @@ addEventListener('message',event=>{
  const message=event.data;
  if(message?.type==='pc:focus'){parent.postMessage({type:'pc:focus',appId:id},location.origin);return;}
  if(message?.type===`${id}:ready`){ready=true;clearTimeout(timeout);$('open').disabled=false;$('openfiles').disabled=false;$('restore').disabled=!lastFile;$('audio').disabled=false;status(id==='lightcraft'?'Library saves in this browser':id==='soundcraft'?'Export .scraftz to keep your session':'Save in the editor to download and keep a browser copy');parent.postMessage({type:'pc:ready',appId:id},location.origin);}
- if(message?.type===`${id}:dirty`&&typeof message.dirty==='boolean'){dirty=message.dirty;if(dirty)status(id==='lightcraft'?'Saving library…':'Unsaved changes — use the editor’s Save');else if(id==='lightcraft')status('Library saved in this browser');}
+ if(message?.type===`${id}:dirty`&&typeof message.dirty==='boolean'){dirty=message.dirty;if(dirty)status(id==='lightcraft'?'Saving library…':'Unsaved changes: use the editor’s Save');else if(id==='lightcraft')status('Library saved in this browser');}
  if(message?.type===`${id}:failed`){error(String(message.error||'The editor reported an error.'));}
  if(message?.type===`${id}:save`){
    if(!validSave(message)){error('The editor returned an invalid save. Keep the window open.');saveError=true;return;}

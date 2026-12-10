@@ -52,12 +52,12 @@ test('repairs: signature text in the tool name, an app title, and a directly cal
   const { session, seen } = setup([
     call('call_tool', { tool: 'files.mkdir(path)', path: 'Reports' }),
     call('desktop.open_app', { app: 'GridCraft' }),
-    call('call_tool', { tool: 'docs.close' }),
+    call('call_tool', { tool: 'wordcraft.close' }),
     'Done.',
   ]);
   await session.send('Make a Reports folder, open GridCraft and close Docs');
   assert.deepEqual(seen.files[0], ['mkdir', '/Reports']);
-  assert.deepEqual(actions(seen).map(h => h.slice(0, 2)), [['open', 'gridcraft'], ['close', 'docs']]);
+  assert.deepEqual(actions(seen).map(h => h.slice(0, 2)), [['open', 'gridcraft'], ['close', 'wordcraft']]);
   const results = toolMessages(session);
   assert.ok(results.every(r => r.ok), JSON.stringify(results));
   assert.ok(results[0].repaired?.length, 'the model is told what was repaired');
@@ -82,7 +82,7 @@ test('bad arguments get a teaching error with a fix, and an old tool name still 
 });
 
 test('without a desktop host the desktop tools say they are not available', async () => {
-  const { session } = setup([call('call_tool', { tool: 'desktop.open_app', app: 'docs' }), 'Sorry.']);
+  const { session } = setup([call('call_tool', { tool: 'desktop.open_app', app: 'wordcraft' }), 'Sorry.']);
   session.host = () => null;
   await session.send('Open Docs');
   assert.equal(toolMessages(session)[0].error.type, 'not_available');
