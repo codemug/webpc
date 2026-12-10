@@ -3,13 +3,15 @@ import UtilityLayout from '../../../../components/pc/UtilityLayout.astro';
 ---
 <UtilityLayout title="Media Player">
   <header class="media-header"><h1>Media Player</h1>
-    <button id="media-open">Open…</button><input id="media-input" type="file" accept="audio/*,video/*" multiple hidden/>
+    <button id="media-open">Open…</button><input id="media-input" type="file" accept="audio/*,video/*,.mkv,.mka,.avi,.ts,.m2ts,.mts,.mpg,.mpeg,.vob,.flv,.f4v,.ac3,.dts" multiple hidden/>
     <button id="media-open-files">Open from Files</button>
   </header>
   <p class="utility-status" id="media-status" role="status">Opening…</p>
   <main id="media-main" class="media-main" aria-label="Player">
     <section id="media-stage" class="media-stage">
       <video id="media-video"></video>
+      <!-- libmedia's AVPlayer draws here for files the browser cannot play (src/scripts/pc/media/engine.mjs). -->
+      <div id="media-canvas" class="media-canvas" hidden></div>
       <p id="media-title" class="media-title">Nothing playing</p>
     </section>
     <div class="media-transport" aria-label="Transport controls">
@@ -30,7 +32,7 @@ import UtilityLayout from '../../../../components/pc/UtilityLayout.astro';
       <ul id="media-list"></ul>
     </section>
   </main>
-  <p class="utility-note">Space plays/pauses · ←/→ seek 5 s · ↑/↓ volume · N/P next/previous · M mute · F fullscreen. Volume is remembered in this browser. Open from Files reads the Files app's storage (webpc-files/) without changing it.</p>
+  <p class="utility-note">Space plays/pauses · ←/→ seek 5 s · ↑/↓ volume · N/P next/previous · M mute · F fullscreen. Volume is remembered in this browser. Open from Files reads the Files app's storage (webpc-files/) without changing it. Files the browser cannot play (AVI, MPEG-TS, MPG, FLV, and MKV or MP4 with AC-3, E-AC-3 or DTS audio) play with built-in decoders (libmedia), which run in this window and work harder on large videos.</p>
   <style>
     .media-header { gap:6px; }
     .media-header button { font-size:12px; min-height:34px; padding:5px 9px; }
@@ -38,6 +40,8 @@ import UtilityLayout from '../../../../components/pc/UtilityLayout.astro';
     .media-stage { background:var(--color-surface); border:1px solid var(--color-border); border-radius:6px; padding:10px; display:flex; flex-direction:column; align-items:center; gap:8px; }
     #media-video { width:100%; max-height:46vh; background:#000; border-radius:4px; }
     .media-stage.audio #media-video { display:none; }
+    .media-canvas { width:100%; height:46vh; background:#000; border-radius:4px; position:relative; overflow:hidden; }
+    .media-canvas[hidden], .media-stage.audio .media-canvas { display:none; }
     .media-title { margin:0; font-size:13px; font-weight:550; max-width:100%; overflow-wrap:anywhere; text-align:center; }
     .media-transport { display:flex; flex-wrap:wrap; align-items:center; gap:8px; padding:8px 10px; border:1px solid var(--color-border); border-radius:6px; background:var(--color-surface); }
     .media-transport button { font-size:12px; min-height:32px; padding:4px 8px; }
