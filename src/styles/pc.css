@@ -59,7 +59,7 @@ body { margin: 0; }
 .pc-app-icon g { opacity: .95; }
 .pc-app-icon-img { display: block; flex: none; object-fit: cover; } /* upstream icon; flex: none matches .pc-shell svg */
 .pc-icon-gridcraft { --from: #38bdf8; --to: #0f766e; }
-.pc-icon-docs { --from: #60a5fa; --to: #1e40af; }
+.pc-icon-wordcraft { --from: #60a5fa; --to: #1e40af; }
 .pc-icon-deckcraft { --from: #22d3ee; --to: #0e7490; }
 .pc-icon-pdfcraft { --from: #3b82f6; --to: #172554; }
 .pc-icon-lightcraft { --from: #fcd34d; --to: #f59e0b; }

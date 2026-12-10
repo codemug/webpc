@@ -5,7 +5,7 @@
 # subsequence), and one end-state check from the supported set:
 #   window_open: <app> | theme: dark | file_exists: <path> |
 #   file_contains: {path, text} | cell: {app, cell, input} |
-#   docs_text_contains: <text> | excalidraw_count_at_least: <n> |
+#   wordcraft_text_contains: <text> | excalidraw_count_at_least: <n> |
 #   cyberchef_output: <text>
 # Spread: A 20, B 20, C 17, D 5.
 
@@ -85,13 +85,13 @@ tasks:
 
   - id: A08
     set: A
-    prompt: "Open the Docs app."
+    prompt: "Open the WordCraft app."
     setup:
       - close_all: true
     expect:
       tools: [desktop.open_app]
     check:
-      window_open: docs
+      window_open: wordcraft
 
   - id: A09
     set: A
@@ -121,7 +121,7 @@ tasks:
     setup:
       - close_all: true
       - open_app: gridcraft
-      - open_app: docs
+      - open_app: wordcraft
     expect:
       tools: [desktop.tile]
     check:
@@ -140,14 +140,14 @@ tasks:
 
   - id: A13
     set: A
-    prompt: "Move the Docs window to the top left of the screen."
+    prompt: "Move the WordCraft window to the top left of the screen."
     setup:
       - close_all: true
-      - open_app: docs
+      - open_app: wordcraft
     expect:
       tools: [desktop.move]
     check:
-      window_open: docs
+      window_open: wordcraft
 
   - id: A14
     set: A
@@ -184,15 +184,15 @@ tasks:
 
   - id: A17
     set: A
-    prompt: "Switch over to the Docs window."
+    prompt: "Switch over to the WordCraft window."
     setup:
       - close_all: true
       - open_app: gridcraft
-      - open_app: docs
+      - open_app: wordcraft
     expect:
       tools: [desktop.focus]
     check:
-      window_open: docs
+      window_open: wordcraft
 
   - id: A18
     set: A
@@ -445,58 +445,58 @@ tasks:
   # ---------------- Set C: other apps (15) ----------------
   - id: C01
     set: C
-    prompt: "Open Docs and type the words Meeting notes."
+    prompt: "Open WordCraft and type the words Meeting notes."
     setup:
       - close_all: true
-      - open_app: docs
+      - open_app: wordcraft
     expect:
-      tools: [docs.insert_text]
+      tools: [wordcraft.insert_text]
     check:
-      docs_text_contains: "Meeting notes"
+      wordcraft_text_contains: "Meeting notes"
 
   - id: C02
     set: C
     prompt: "Add a paragraph that says Action items to my document."
     setup:
       - close_all: true
-      - open_app: docs
+      - open_app: wordcraft
     expect:
-      tools: [docs.insert_text]
+      tools: [wordcraft.insert_text]
     check:
-      docs_text_contains: "Action items"
+      wordcraft_text_contains: "Action items"
 
   - id: C03
     set: C
-    prompt: "Type the word Draft into Docs, then change it to Final."
+    prompt: "Type the word Draft into WordCraft, then change it to Final."
     setup:
       - close_all: true
-      - open_app: docs
+      - open_app: wordcraft
     expect:
-      tools: [docs.insert_text, docs.find_replace]
+      tools: [wordcraft.insert_text, wordcraft.find_replace]
     check:
-      docs_text_contains: "Final"
+      wordcraft_text_contains: "Final"
 
   - id: C04
     set: C
-    prompt: "Type the word Summary into Docs and make it a heading."
+    prompt: "Type the word Summary into WordCraft and make it a heading."
     setup:
       - close_all: true
-      - open_app: docs
+      - open_app: wordcraft
     expect:
-      tools: [docs.insert_text, docs.set_heading]
+      tools: [wordcraft.insert_text, wordcraft.set_heading]
     check:
-      docs_text_contains: "Summary"
+      wordcraft_text_contains: "Summary"
 
   - id: C05
     set: C
-    prompt: "Type the words Draft v1 into Docs, then read the document back."
+    prompt: "Type the words Draft v1 into WordCraft, then read the document back."
     setup:
       - close_all: true
-      - open_app: docs
+      - open_app: wordcraft
     expect:
-      tools: [docs.insert_text, docs.get_text]
+      tools: [wordcraft.insert_text, wordcraft.get_text]
     check:
-      docs_text_contains: "Draft v1"
+      wordcraft_text_contains: "Draft v1"
 
   - id: C06
     set: C
@@ -629,7 +629,7 @@ tasks:
   # ---------------- Set D: cross-app (5) ----------------
   - id: D01
     set: D
-    prompt: "Open GridCraft and Docs, then put them side by side."
+    prompt: "Open GridCraft and WordCraft, then put them side by side."
     setup:
       - close_all: true
     expect:
@@ -672,11 +672,11 @@ tasks:
 
   - id: D05
     set: D
-    prompt: "Type the word Report into Docs, then save it to /report.txt."
+    prompt: "Type the word Report into WordCraft, then save it to /report.txt."
     setup:
       - close_all: true
-      - open_app: docs
+      - open_app: wordcraft
     expect:
-      tools: [docs.insert_text, files.write]
+      tools: [wordcraft.insert_text, files.write]
     check:
       file_contains: { path: /report.txt, text: "Report" }

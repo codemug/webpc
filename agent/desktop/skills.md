@@ -31,8 +31,8 @@ tools: desktop.focus
 
 When: the user wants to switch to, select or show an app that is already open.
 Steps:
-1. call_tool tool=desktop.focus app=docs
-Check: desktop.list_windows shows docs as active.
+1. call_tool tool=desktop.focus app=wordcraft
+Check: desktop.list_windows shows wordcraft as active.
 Gotchas: the app must be open; open it first with desktop.open_app. change app= to the app id.
 
 ## Minimize and bring back
@@ -81,7 +81,7 @@ tools: desktop.resize
 
 When: the user wants a window bigger or smaller, or a certain size.
 Steps:
-1. call_tool tool=desktop.resize app=docs width=760 height=480
+1. call_tool tool=desktop.resize app=wordcraft width=760 height=480
 Check: desktop.list_windows shows the window at width 760 and height 480.
 Gotchas: change app=, width and height; width is at least 200 and height at least 150, and both are clamped to the desktop.
 
@@ -155,7 +155,7 @@ tools: desktop.list_windows, desktop.close
 When: the user wants to quit all apps at once.
 Steps:
 1. call_tool tool=desktop.list_windows
-2. call_tool tool=desktop.close app=docs
+2. call_tool tool=desktop.close app=wordcraft
 3. call_tool tool=desktop.close app=files
 Check: desktop.list_windows returns no windows.
 Gotchas: repeat step 2 with each app id from step 1; if a close returns dirty: true, the user asked to close the app, so use desktop.force_close before continuing.

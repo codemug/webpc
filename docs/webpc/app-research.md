@@ -29,7 +29,7 @@ Implemented scope: pinned CyberChef release, v86-powered Alpine Linux Terminal, 
 Candidates that made it onto the desktop on this branch (the registry remains the installed-app source of truth):
 
 - **Excalidraw 0.18.1** — the curated candidate, implemented as recommended: the library bundled locally with explicit local persistence and no hosted-service or collaboration backends. [Excalidraw in WebPC](excalidraw.md).
-- **GridCraft 0.19.1 / DeckCraft 0.18.1** — pinned official Storytold releases; they take over the removed Sheets/Slides apps (CasualOffice Docs stays as its own app, outside the Craft pipeline). [Craft integration notes](craft-apps.md).
+- **GridCraft 0.19.1 / DeckCraft 0.18.1**: pinned official Storytold releases; they take over the removed Sheets/Slides apps (WordCraft replaced CasualOffice Docs on 2026-12-10). [Craft integration notes](craft-apps.md).
 - **FilmCraft 0.20.1, CADCraft 0.20.1, VectorCraft 0.24.1, PhotoCraft 0.23.1, EffectCraft 0.24.1, MaterialCraft 0.4.1, TextureCraft 0.6.1** — pinned official releases; the last five (plus SoundCraft) run in standalone mode because their web builds ship no host bridge. [Craft integration notes](craft-apps.md).
 - **SQLiteViz 0.32.1, BeepBox 4.2.2** — pinned releases integrated unmodified. [Static web apps](static-apps.md).
 - **Files, Media Player** — WebPC-native apps over the browser's own OPFS and `<video>` element; no external assets, and Files is the cross-app open/save bridge. [Files](files.md), [Media Player](media.md).

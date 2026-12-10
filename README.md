@@ -59,7 +59,7 @@
 
 | | Apps |
 |---|---|
-| **Office** | GridCraft (spreadsheets) · Docs · DeckCraft (presentations) · PDFCraft |
+| **Office** | GridCraft (spreadsheets) · WordCraft (documents) · DeckCraft (presentations) · PDFCraft |
 | **Creative** | FilmCraft · EffectCraft · SoundCraft · BeepBox · PhotoCraft · LightCraft · VectorCraft · FigCraft · CADCraft · MaterialCraft · TextureCraft · Excalidraw |
 | **Games** | EmulatorJS (RetroArch's Nintendo 64, Super Nintendo and PlayStation cores; bring your own games) |
 | **Built in** | WebPC Agent, the assistant behind the taskbar's WebPC Agent button (not a desktop app) |

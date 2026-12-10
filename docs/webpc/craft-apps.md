@@ -12,6 +12,7 @@ These are the official Storytold browser applications, not replacement editors. 
 | [CADCraft](https://github.com/storytold/cadcraft) | `/pc/apps/cadcraft/` | about 30 MB |
 | [GridCraft](https://github.com/storytold/gridcraft) | `/pc/apps/gridcraft/` | about 25 MB |
 | [DeckCraft](https://github.com/storytold/deckcraft) | `/pc/apps/deckcraft/` | about 32 MB |
+| [WordCraft](https://github.com/storytold/wordcraft) | `/pc/apps/wordcraft/` | about 128 MB (one 127 MB wasm) |
 | [VectorCraft](https://github.com/storytold/vectorcraft) | `/pc/apps/vectorcraft/` | about 100 MB |
 | [PhotoCraft](https://github.com/storytold/photocraft) | `/pc/apps/photocraft/` | about 16 MB |
 | [EffectCraft](https://github.com/storytold/effectcraft) | `/pc/apps/effectcraft/` | about 73 MB |
@@ -20,7 +21,7 @@ These are the official Storytold browser applications, not replacement editors. 
 
 Release versions, download URLs and SHA-256 digests are pinned in [`catalog.yaml`](../../catalog.yaml).
 
-GridCraft and DeckCraft take over the grid and presentation roles WebPC's former Sheets and Slides apps had; those apps were removed. CasualOffice Docs stays as its own app, outside the Craft pipeline.
+GridCraft and DeckCraft take over the grid and presentation roles WebPC's former Sheets and Slides apps had; those apps were removed. WordCraft took over from CasualOffice Docs on 2026-12-10: Docs, its npm packages and its agent pack are gone, and its journeys moved to WordCraft with their prompts unchanged. WordCraft opens on its own Home screen with no document (host mode); `wordcraft.insert_text` opens a blank document when none is open, and `file.new` from the API leaves the Home screen up, so the pack and the eval reset close it with a `ui.key` Escape once `ui.inspect` reports `backstage: true`.
 
 VectorCraft, PhotoCraft, EffectCraft, MaterialCraft, TextureCraft and SoundCraft run in **standalone mode**: their pinned web builds ship no `?host=parent` ready/open/save bridge (`craft-web-host` is absent from their web crates), so the wrapper loads them at `?webgl&standalone` instead of inventing a protocol. On load it hands the iframe the facts from `releases.mjs`: the native document pattern, the app's own documented open method (if any), and its loading element, which the ready message carries back. The ready poll (editor canvas present and the app's own loading element gone) starts only when that config arrives, so an app whose loading element is not the default `${id}_loading` cannot report ready early. Wrapper **Open file** uses the app's real open path: `window.vectorcraft.openFile(name, bytes)` (its documented control channel), `window.effectcraft.addFile(file, name)` (its documented agent API), and a synthetic file **drop** for the other four (PhotoCraft reads a drop off the document canvas — on the tab bar — as an open, the others open any dropped document; SoundCraft's native import is its file-drop path). Native downloads stay intact; a download named after the document's own format is also copied to the wrapper's browser-save handler. Since these builds expose no dirty bridge, leaving a ready standalone window gets a conservative browser confirmation; a cached WebPC window closes without prompting after the editor is suspended.
 

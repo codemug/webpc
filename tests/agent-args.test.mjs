@@ -64,9 +64,9 @@ test('boolean accepts true, false, yes, no, 1, 0, on, off and JSON values', () =
 
 test('enum matches case-insensitively, through live choices and aliases', () => {
   assert.equal(checkArgs(tool, { name: 'n', mode: 'DARK' }).args.mode, 'dark');
-  const withApps = checkArgs(apps, { app: 'GRIDCRAFT' }, { choices: name => (name === 'apps' ? ['gridcraft', 'docs'] : []) });
+  const withApps = checkArgs(apps, { app: 'GRIDCRAFT' }, { choices: name => (name === 'apps' ? ['gridcraft', 'wordcraft'] : []) });
   assert.equal(withApps.args.app, 'gridcraft');
-  const withAlias = checkArgs(apps, { app: 'grid craft' }, { choices: () => ['gridcraft', 'docs'], aliases: { 'grid craft': 'gridcraft' } });
+  const withAlias = checkArgs(apps, { app: 'grid craft' }, { choices: () => ['gridcraft', 'wordcraft'], aliases: { 'grid craft': 'gridcraft' } });
   assert.equal(withAlias.args.app, 'gridcraft');
   const darkMode = checkArgs(tool, { name: 'n', mode: 'dark mode' }, { aliases: { 'dark mode': 'dark' } });
   assert.equal(darkMode.args.mode, 'dark');
@@ -287,7 +287,7 @@ test('specErrors accepts live enums and rejects unknown live names', () => {
 });
 
 // Small models copy example values into their calls (eval M6: "Second draft notes" for any
-// Docs text). Discovery surfaces show templates instead, and an unfilled placeholder is refused.
+// WordCraft text). Discovery surfaces show templates instead, and an unfilled placeholder is refused.
 test('templateLine names each argument with a placeholder, no values', () => {
   assert.equal(templateLine('docs.insert_text', ['text']), 'call_tool tool=docs.insert_text text=<text>');
   assert.equal(templateLine('excalidraw.list_elements', []), 'call_tool tool=excalidraw.list_elements');
@@ -448,7 +448,7 @@ test('repairArgs drops a redundant app argument that spells the tool own app pre
   // A different app value is a real mistake: it stays for the unknown_argument error.
   assert.deepEqual(repairArgs(LIST, { app: 'gridcraft', path: '/notes/trip' }), { app: 'gridcraft', path: '/notes/trip' });
   // A tool with a real app parameter is untouched.
-  const MIN = { name: 'desktop.minimize', params: { app: { type: 'enum', values: ['gridcraft', 'docs'], description: 'The app id' } } };
+  const MIN = { name: 'desktop.minimize', params: { app: { type: 'enum', values: ['gridcraft', 'wordcraft'], description: 'The app id' } } };
   assert.deepEqual(repairArgs(MIN, { app: 'gridcraft' }), { app: 'gridcraft' });
 });
 

@@ -42,29 +42,31 @@ apps:
         url: https://github.com/storytold/gridcraft/releases/download/v0.19.1/gridcraft-web-0.19.1.zip
         sha256: 48c5d1b101befebb3c5ba3b7a14914f01c3207934813ed07dc4251b7ae116a78
         upgrade: auto
-  - id: docs
+  - id: wordcraft
     enabled: true
-    title: Docs
+    title: WordCraft
     category: Office
-    keywords: [ document, write, word ]
-    description: Write and format documents.
-    src: /pc/apps/docs/
+    keywords: [ document, write, word, docx, odt, rtf, letter, report ]
+    description: Write and format documents (DOCX, ODT, RTF).
+    src: /pc/apps/wordcraft/
     kind: iframe
-    loadTimeout: 45000
-    width: 1040
-    height: 680
+    loadTimeout: 90000
+    width: 1180
+    height: 780
+    # packaging/web/package.sh:16 in storytold/wordcraft.
+    wasm:
+      build: "cd apps/wordcraft-web && trunk build --release"
+    icon:
+      from: repo
+      path: assets/app-icon/hicolor/256x256/apps/ai.storyteller.wordcraft.png
+      sha256: 7c1791408282d01e8c5d0cb1f4080971eaa412c60518694a1cec1e60b23c7406
     sources:
-      - type: npm
-        package: "@casualoffice/docs"
-        version: 1.4.2
-        upgrade: manual
-      - type: npm
-        package: "@fontsource-variable/inter"
-        version: 5.3.0
-        upgrade: auto
-      - type: npm
-        package: "@fontsource-variable/material-symbols-outlined"
-        version: 5.3.9
+      - type: github-release
+        repo: storytold/wordcraft
+        tag: v0.21.0
+        asset: wordcraft-web-*.zip
+        url: https://github.com/storytold/wordcraft/releases/download/v0.21.0/wordcraft-web-0.21.0.zip
+        sha256: 56bb1f196094694004d5439115df44375d40f852d810f1506e2b443fa4451b3f
         upgrade: auto
   - id: deckcraft
     enabled: true

@@ -214,11 +214,11 @@ test('excerpt: the cap, the no-match fallback and stop-word-only queries', () =>
 
 // Eval M6: "Open LightCraft" pulled terminal/open-the-terminal through the word "open", and the
 // model opened the Terminal. A request that names an app ranks that app's skills first.
-const APPS = [{ id: 'gridcraft', title: 'GridCraft' }, { id: 'lightcraft', title: 'LightCraft' }, { id: 'media', title: 'Media Player' }, { id: 'docs', title: 'Docs' }];
+const APPS = [{ id: 'gridcraft', title: 'GridCraft' }, { id: 'lightcraft', title: 'LightCraft' }, { id: 'media', title: 'Media Player' }, { id: 'wordcraft', title: 'WordCraft' }];
 
 test('namedApps finds apps named by id or title as whole words', () => {
   assert.deepEqual(namedApps('Open LightCraft', APPS), ['lightcraft']);
-  assert.deepEqual(namedApps('Open GridCraft and Docs, side by side', APPS), ['gridcraft', 'docs']);
+  assert.deepEqual(namedApps('Open GridCraft and WordCraft, side by side', APPS), ['gridcraft', 'wordcraft']);
   assert.deepEqual(namedApps('play it in the media player', APPS), ['media']);
   assert.deepEqual(namedApps('Type Total in cell A1', APPS), []);
   assert.deepEqual(namedApps('my documents folder', APPS), [], 'docs must be a whole word');

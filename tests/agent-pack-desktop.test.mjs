@@ -13,7 +13,7 @@ import { parseSkills, checkSkills } from '../src/apps/ai-agent/runtime/skills.mj
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const SKILLS_MD = readFileSync(join(HERE, '..', 'agent', 'desktop', 'skills.md'), 'utf8');
-const APP_IDS = ['gridcraft', 'docs', 'terminal', 'files'];
+const APP_IDS = ['gridcraft', 'wordcraft', 'terminal', 'files'];
 const APPS = [
   { id: 'gridcraft', title: 'GridCraft', category: 'Office', kind: 'iframe', description: 'spreadsheets' },
   { id: 'files', title: 'Files', category: 'Utilities', kind: 'iframe', description: 'storage' },
@@ -31,7 +31,7 @@ const fakeHost = () => {
   return {
     calls,
     apps: rec('apps', () => APPS),
-    windows: rec('windows', () => [{ id: 'docs', title: 'Docs', state: 'normal', active: true }]),
+    windows: rec('windows', () => [{ id: 'wordcraft', title: 'WordCraft', state: 'normal', active: true }]),
     open: rec('open', id => ({ id, opened: true })),
     focus: rec('focus', id => ({ id, state: 'normal' })),
     minimize: rec('minimize', id => ({ id, state: 'minimized' })),
@@ -127,7 +127,7 @@ test('desktop.list_apps returns the registry apps, filtered by category when giv
 test('desktop.list_windows returns the host window rows', async () => {
   const host = fakeHost();
   const out = await runTool('desktop.list_windows', {}, host);
-  assert.deepEqual(out, [{ id: 'docs', title: 'Docs', state: 'normal', active: true }]);
+  assert.deepEqual(out, [{ id: 'wordcraft', title: 'WordCraft', state: 'normal', active: true }]);
   assert.deepEqual(host.calls, [['windows']]);
 });
 
@@ -139,8 +139,8 @@ test('desktop.open_app calls host.open with the app id', async () => {
 
 test('desktop.focus calls host.focus with the app id', async () => {
   const host = fakeHost();
-  assert.deepEqual(await runTool('desktop.focus', { app: 'docs' }, host), { id: 'docs', state: 'normal' });
-  assert.deepEqual(host.calls, [['focus', 'docs']]);
+  assert.deepEqual(await runTool('desktop.focus', { app: 'wordcraft' }, host), { id: 'wordcraft', state: 'normal' });
+  assert.deepEqual(host.calls, [['focus', 'wordcraft']]);
 });
 
 test('desktop.minimize calls host.minimize with the app id', async () => {
@@ -187,8 +187,8 @@ test('desktop.move calls host.move with app, x and y', async () => {
 
 test('desktop.resize calls host.resize with app, width and height', async () => {
   const host = fakeHost();
-  assert.deepEqual(await runTool('desktop.resize', { app: 'docs', width: 800, height: 500 }, host), { id: 'docs', w: 800, h: 500 });
-  assert.deepEqual(host.calls, [['resize', 'docs', 800, 500]]);
+  assert.deepEqual(await runTool('desktop.resize', { app: 'wordcraft', width: 800, height: 500 }, host), { id: 'wordcraft', w: 800, h: 500 });
+  assert.deepEqual(host.calls, [['resize', 'wordcraft', 800, 500]]);
 });
 
 test('desktop.tile passes the layout and defaults to left-right', async () => {
@@ -271,10 +271,10 @@ test('window verbs turn a not_open rejection into the open_app fix line', async 
   for (const [tool, method, args] of [
     ['desktop.minimize', 'minimize', { app: 'files' }],
     ['desktop.restore', 'restore', { app: 'files' }],
-    ['desktop.maximize', 'maximize', { app: 'docs' }],
-    ['desktop.focus', 'focus', { app: 'docs' }],
-    ['desktop.move', 'move', { app: 'docs', x: 10, y: 20 }],
-    ['desktop.resize', 'resize', { app: 'docs', width: 800, height: 600 }],
+    ['desktop.maximize', 'maximize', { app: 'wordcraft' }],
+    ['desktop.focus', 'focus', { app: 'wordcraft' }],
+    ['desktop.move', 'move', { app: 'wordcraft', x: 10, y: 20 }],
+    ['desktop.resize', 'resize', { app: 'wordcraft', width: 800, height: 600 }],
   ]) {
     const host = fakeHost();
     host[method] = () => Promise.reject(notOpen(args.app));
@@ -288,8 +288,8 @@ test('window verbs turn a not_open rejection into the open_app fix line', async 
   // close is a window verb too, but its not_open fix must stay empty: opening an app
   // just to close it is not the lesson.
   const closing = fakeHost();
-  closing.close = () => Promise.reject(notOpen('docs'));
-  await assert.rejects(runTool('desktop.close', { app: 'docs' }, closing), error => {
+  closing.close = () => Promise.reject(notOpen('wordcraft'));
+  await assert.rejects(runTool('desktop.close', { app: 'wordcraft' }, closing), error => {
     assert.equal(error.type, 'not_open');
     assert.equal(error.fix, '');
     return true;

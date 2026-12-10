@@ -33,6 +33,7 @@ export const METHODS = {
   gridcraft: { request: 'request', execute: 'execute', commands: 'commands', inspect: 'docInspect', screenshot: 'screenshot' },
   pdfcraft: { request: 'request', execute: 'execute', commands: 'commands', inspect: 'docInspect', screenshot: 'screenshot' },
   vectorcraft: { request: 'request', execute: 'execute', commands: 'commands', inspect: 'docInspect', screenshot: 'screenshot' },
+  wordcraft: { request: 'request', execute: 'execute', commands: 'commands', inspect: 'docInspect', screenshot: 'screenshot' },
 };
 
 const notAvailable = message => {
@@ -98,8 +99,9 @@ function normalizeCommands(value) {
 // The app's "no document open" wording, per engine source: cadcraft "no drawing open"
 // (engine cmd.rs:168), figcraft "no open document" (engine error.rs), vectorcraft "no
 // active document" / "no document open" (engine error.rs / docmenu.rs), pdfcraft
-// "<id> is disabled right now" (the ui.command gate, control/host.rs:172).
-export const NO_DOCUMENT = /no drawing open|no open document|no active document|no document open|is disabled right now/i;
+// "<id> is disabled right now" (the ui.command gate, control/host.rs:172), wordcraft "no
+// document is open" (its docInspect and text.insert rejections).
+export const NO_DOCUMENT = /no drawing open|no open document|no active document|no document (is )?open|is disabled right now/i;
 
 /**
  * Run an app call; when the app rejects with the no-document wording, throw

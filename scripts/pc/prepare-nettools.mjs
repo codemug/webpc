@@ -7,7 +7,7 @@ import { mkdir, cp, readFile, writeFile, rm, access, rename, readdir, copyFile }
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { rowFingerprint } from './prepare-static-apps.mjs';
-import { writeBundleNotices } from './docs/bundle-notices.mjs';
+import { writeBundleNotices } from './bundle-notices.mjs';
 import { loadCatalog, isEnabled, appSources } from '../catalog/catalog.mjs';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));

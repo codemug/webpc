@@ -21,7 +21,7 @@ const EXPECTED_COUNTS = { A: 20, B: 20, C: 17, D: 5 };
 // The check kinds the runner (scripts/agent/eval.mjs) implements.
 const CHECK_KINDS = new Set([
   'window_open', 'theme', 'file_exists', 'file_contains', 'cell',
-  'docs_text_contains', 'excalidraw_count_at_least', 'cyberchef_output', 'terminal_output',
+  'wordcraft_text_contains', 'excalidraw_count_at_least', 'cyberchef_output', 'terminal_output',
 ]);
 
 /** Every task has the required fields and sane types. */
@@ -66,7 +66,7 @@ test('every check kind is in the supported set and well-formed', () => {
       case 'file_exists': if (typeof value !== 'string' || !value.startsWith('/')) problems.push(`${task.id}: file_exists needs a /path`); break;
       case 'file_contains': if (typeof value?.path !== 'string' || typeof value?.text !== 'string') problems.push(`${task.id}: file_contains needs {path, text}`); break;
       case 'cell': if (!appIds.has(value?.app) || typeof value?.cell !== 'string' || value?.input == null) problems.push(`${task.id}: cell needs {app, cell, input}`); break;
-      case 'docs_text_contains': case 'cyberchef_output': case 'terminal_output': if (typeof value !== 'string' || value === '') problems.push(`${task.id}: ${kind} needs a non-empty text`); break;
+      case 'wordcraft_text_contains': case 'cyberchef_output': case 'terminal_output': if (typeof value !== 'string' || value === '') problems.push(`${task.id}: ${kind} needs a non-empty text`); break;
       case 'excalidraw_count_at_least': if (!Number.isInteger(value) || value < 1) problems.push(`${task.id}: excalidraw_count_at_least needs an integer >= 1`); break;
     }
   }
