@@ -108,3 +108,19 @@ test('wasm block shape: unknown keys and empty builds are rejected; legacy, exte
   assert.deepEqual(errorsOf(c => { for (const id of LEGACY_NON_WASM) delete byId(c, id).wasm; }), []);
   assert.deepEqual(errorsOf(c => { for (const id of ['vscode', 'vert', 'ai-agent']) delete byId(c, id).wasm; }), []);
 });
+
+test('github-files: repo files pinned by sha256 at a tag; a bad repo, path or digest is named', () => {
+  const files = c => appSources(c, 'media', 'github-files')[0];
+  assert.ok(files(base()), 'the Media Player pins its libmedia decoders this way');
+  assert.deepEqual(errorsOf(() => {}), []);
+  const errs = errorsOf(c => {
+    const s = files(c);
+    s.repo = 'not a repo';
+    s.files = { '../escape.wasm': 'ab'.repeat(32), 'dist/decode/ok.wasm': 'XYZ' };
+  });
+  assert.ok(errs.some(e => /media: sources\[\d\]\.repo must be owner\/name/.test(e)), errs.join('\n'));
+  assert.ok(errs.some(e => /"\.\.\/escape\.wasm" must be a relative path inside the repo/.test(e)), errs.join('\n'));
+  assert.ok(errs.some(e => /files\["dist\/decode\/ok\.wasm"\] must be 64 lowercase hex characters/.test(e)), errs.join('\n'));
+  assert.ok(errorsOf(c => { files(c).files = {}; }).some(e => /files must map each file path to its sha256/.test(e)));
+  assert.ok(errorsOf(c => { delete files(c).tag; }).some(e => /\.tag is required/.test(e)));
+});

@@ -46,8 +46,9 @@ export function removeAt(playlist,i){
   return playlist;
 }
 
-const AUDIO_EXT=/\.(mp3|wav|ogg|oga|m4a|aac|flac|opus|weba|amr|aiff?)$/i;
-const VIDEO_EXT=/\.(mp4|m4v|webm|mov|mkv|ogv|avi|3gp)$/i;
+const AUDIO_EXT=/\.(mp3|mp2|wav|ogg|oga|m4a|aac|flac|opus|weba|amr|aiff?|ac3|eac3|dts|mka)$/i;
+// avi, ts, m2ts, mts, mpg, mpeg, vob, flv and f4v play through libmedia (media/fallback.mjs).
+const VIDEO_EXT=/\.(mp4|m4v|webm|mov|mkv|ogv|avi|divx|xvid|3gp|ts|m2ts|mts|m2t|tp|trp|mpg|mpeg|mpe|m1v|m2v|vob|flv|f4v)$/i;
 
 // 'audio' | 'video' | null — MIME first, then the file name.
 export function mediaKind(name,type){

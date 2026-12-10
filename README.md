@@ -64,7 +64,7 @@
 | **Games** | EmulatorJS (RetroArch's Nintendo 64, Super Nintendo and PlayStation cores; bring your own games) |
 | **Built in** | WebPC Agent, the assistant behind the taskbar's WebPC Agent button (not a desktop app) |
 | **Developer** | Terminal (Alpine Linux) · Packet Viewer (Wireshark dissectors) · VS Code (opens vscode.dev) |
-| **Utilities** | Files · Media Player · SQLiteViz · CyberChef · Network Tools (DNS, RDAP, global ping, subnets, password strength, age encryption) · VERT (opens vert.sh) |
+| **Utilities** | Files · Media Player (also MKV, AVI, MPEG-TS and AC-3 or DTS audio, through libmedia) · SQLiteViz · CyberChef · Network Tools (DNS, RDAP, global ping, subnets, password strength, age encryption) · VERT (opens vert.sh) |
 
 ## WebPC Agent
 
@@ -139,6 +139,7 @@ Each entry under `apps:` has a desktop entry (`title`, `category`, `keywords`, `
 | `npm` | exact version, matching `package.json` and the lockfile | xterm, Excalidraw, the Network Tools libraries |
 | `npm-tarball` | version and SRI integrity | wiregasm (Packet Viewer) |
 | `cdn-file` | package, version, file and SHA-256 | Transformers.js, Readability |
+| `github-files` | repo, tag and a SHA-256 per file | libmedia's decoders (the Media Player) |
 | `huggingface` | model repo and commit | WebPC Agent's models |
 
 Icons come from upstream wherever the app ships one: the Storytold apps' own icon set (re-pinned by the upgrader whenever the tag moves), the icons inside the SQLiteViz, BeepBox and CyberChef releases, and pinned files for Excalidraw and VERT. WebPC's own apps keep its gradient tiles.
@@ -185,6 +186,7 @@ WebPC stands on excellent open-source work, including:
 - [unkernel](https://github.com/pithings/unkernel) and [Alpine Linux](https://alpinelinux.org);
 - [wiregasm](https://github.com/good-tools/wiregasm) and Wireshark;
 - [Transformers.js](https://github.com/huggingface/transformers.js);
+- [libmedia](https://github.com/zhaohappy/libmedia), whose AVPlayer plays the files the browser cannot;
 - [Excalidraw](https://github.com/excalidraw/excalidraw), [CyberChef](https://github.com/gchq/CyberChef), [SQLiteViz](https://github.com/lana-k/sqliteviz), [BeepBox](https://github.com/johnnesky/beepbox), [EmulatorJS](https://github.com/EmulatorJS/EmulatorJS) with [RetroArch](https://github.com/libretro/RetroArch)'s libretro cores, and [xterm.js](https://github.com/xtermjs/xterm.js).
 
 Each app's licence, notices and the changes WebPC made are under [`public/third-party/`](public/third-party/), served at `/third-party/`. Integration notes live in [`docs/webpc/`](docs/webpc/), and the window manager design is in [`src/components/pc/DESIGN.md`](src/components/pc/DESIGN.md).

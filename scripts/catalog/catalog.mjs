@@ -14,7 +14,7 @@ const APP_KEYS = new Set([...DESKTOP_KEYS, 'enabled', 'icon', 'sources', 'wasm']
 const KINDS = new Set(['iframe', 'external', 'panel']);
 // Added before the wasm rule (2026-11-23). Do not add to this list: a new packaged app must build to wasm.
 // (These iframe apps ship no wasm module built from their own source: JavaScript apps, or WebPC's own pages.)
-export const LEGACY_NON_WASM = new Set(['docs', 'sqliteviz', 'files', 'media', 'cyberchef', 'nettools', 'beepbox', 'excalidraw']);
+export const LEGACY_NON_WASM = new Set(['docs', 'sqliteviz', 'files', 'cyberchef', 'nettools', 'beepbox', 'excalidraw']);
 const HEX64 = /^[0-9a-f]{64}$/;
 // Keys each source type must have (plus `type`, `upgrade`); optional keys are listed after `|`.
 const SOURCE_KEYS = {
@@ -22,6 +22,7 @@ const SOURCE_KEYS = {
   npm: ['package', 'version'],
   'npm-tarball': ['package', 'version', 'integrity'],
   'cdn-file': ['package', 'version', 'file', 'sha256'],
+  'github-files': ['repo', 'tag', 'files'],
   alpine: ['lock'],
   huggingface: ['models'],
 };
@@ -46,6 +47,15 @@ function sourceErrors(app, source, i) {
     if (!/^[\w.-]+\/[\w.-]+$/.test(String(source.repo))) errors.push(`${at}.repo must be owner/name`);
     if (!String(source.url).startsWith(`https://github.com/${source.repo}/releases/download/${source.tag}/`)) errors.push(`${at}.url must be a release asset of ${source.repo} at ${source.tag}`);
     if (source.license && (!isText(source.license.path) || !HEX64.test(String(source.license.sha256)))) errors.push(`${at}.license needs a path and a sha256`);
+  }
+  if (source.type === 'github-files') {
+    if (!/^[\w.-]+\/[\w.-]+$/.test(String(source.repo))) errors.push(`${at}.repo must be owner/name`);
+    const files = source.files;
+    if (!files || typeof files !== 'object' || Array.isArray(files) || !Object.keys(files).length) errors.push(`${at}.files must map each file path to its sha256`);
+    else for (const [path, sha] of Object.entries(files)) {
+      if (!safePath(path)) errors.push(`${at}.files: "${path}" must be a relative path inside the repo`);
+      if (!HEX64.test(String(sha))) errors.push(`${at}.files["${path}"] must be 64 lowercase hex characters`);
+    }
   }
   if (source.type === 'npm-tarball' && !/^sha512-[A-Za-z0-9+/]+=*$/.test(String(source.integrity))) errors.push(`${at}.integrity must be an sha512- SRI string`);
   if (source.type === 'huggingface') {

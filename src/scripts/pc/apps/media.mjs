@@ -1,9 +1,11 @@
 import{setupApp}from'./common.mjs';
 import{pickFile}from'../files/picker.mjs';
 import{createPlaylist,addItems,nextIndex,prevIndex,advance,removeAt,mediaKind}from'../media/playlist.mjs';
+import{fallbackReason}from'../media/fallback.mjs';
+import{createEngine}from'../media/engine.mjs';
 const stage=document.getElementById('media-stage'),video=document.getElementById('media-video'),titleEl=document.getElementById('media-title'),statusEl=document.getElementById('media-status');
 const playBtn=document.getElementById('media-play'),prevBtn=document.getElementById('media-prev'),nextBtn=document.getElementById('media-next'),repeatBtn=document.getElementById('media-repeat'),seek=document.getElementById('media-seek'),timeEl=document.getElementById('media-time'),durEl=document.getElementById('media-duration'),muteBtn=document.getElementById('media-mute'),vol=document.getElementById('media-volume'),fsBtn=document.getElementById('media-fullscreen');
-const input=document.getElementById('media-input'),listEl=document.getElementById('media-list');
+const input=document.getElementById('media-input'),listEl=document.getElementById('media-list'),canvas=document.getElementById('media-canvas');
 const playlist=createPlaylist();
 const esc=text=>text.replace(/[&<>"']/g,character=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[character]));
 const fmt=seconds=>{const s=Math.max(0,Math.floor(seconds||0));return`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;};
@@ -14,24 +16,41 @@ function renderList(){
  prevBtn.disabled=nextBtn.disabled=!playlist.items.length;
 }
 
-function load(index,play=true){
+// The browser plays what it can; files it cannot (fallback.mjs, or a MediaError) play in
+// libmedia's AVPlayer. item.reason caches why an item needs AVPlayer ('' when it does not).
+let loadedIndex=-1,loadToken=0;
+async function load(index,play=true){
  const item=playlist.items[index];
  if(!item)return;
+ const token=++loadToken;
  playlist.index=index;
- video.src=item.url;
+ loadedIndex=index;
  titleEl.textContent=item.name;
  stage.classList.toggle('audio',item.kind==='audio');
  renderList();
  if('mediaSession'in navigator)try{navigator.mediaSession.metadata=new MediaMetadata({title:item.name,artist:'WebPC'});}catch{}
- if(play)video.play().catch(()=>{});
+ try{if(item.reason===undefined)item.reason=(await fallbackReason(item.blob instanceof File?item.blob:new File([item.blob],item.name)))||'';}catch{item.reason='';}
+ if(token!==loadToken)return;
+ if(item.reason)status(`Playing ${item.name} with the built-in decoders (${item.reason==='container'?'this file type':`${item.reason} audio`} is not supported by the browser).`);
+ try{await engine.load(item,!!item.reason,play);}
+ // AVPlayer's own error text is a log line; keep it for the console, say what happened here.
+ catch(error){if(token!==loadToken)return;console.warn('Media Player: libmedia could not open',item.name,error);failed(item,'neither the browser nor the built-in decoders can open this file');}
+}
+// A file neither engine could play: say so and move on, as before.
+function failed(item,why){
+ const message=`Could not play "${item.name}": ${why}; skipped.`;
+ status(message,true);
+ const i=nextIndex(playlist);
+ if(i!==playlist.index)load(i);
+ else status(`${message} Nothing else to try.`,true);
 }
 
-function addEntries(entries){
+function addEntries(entries,autoload=true){
  for(const entry of entries)entry.url=URL.createObjectURL(entry.blob);
  const wasEmpty=!playlist.items.length;
  addItems(playlist,entries);
  renderList();
- if(wasEmpty)load(0,false); // No autoplay: file-input change is not a user gesture, so play() would be blocked by the real-browser autoplay policy.
+ if(wasEmpty&&autoload)load(0,false); // No autoplay: file-input change is not a user gesture, so play() would be blocked by the real-browser autoplay policy.
  else status(`Added ${entries.length} ${entries.length===1?'item':'items'} to the playlist.`);
 }
 
@@ -56,36 +75,38 @@ function doPrev(){
 }
 function toggle(){
  if(!playlist.items.length){status('The playlist is empty. Open audio or video first.',true);return;}
- if(!video.currentSrc){load(playlist.index);return;}
- if(video.paused)video.play().catch(()=>{});
- else video.pause();
+ if(loadedIndex!==playlist.index){load(playlist.index);return;}
+ if(engine.paused)Promise.resolve(engine.play()).catch(()=>{});
+ else engine.pause();
 }
 
-video.addEventListener('timeupdate',()=>{seek.max=video.duration||1;seek.value=video.currentTime;timeEl.textContent=fmt(video.currentTime);});
-video.addEventListener('loadedmetadata',()=>{seek.max=video.duration||1;durEl.textContent=fmt(video.duration);});
-video.addEventListener('play',()=>playBtn.textContent='⏸ Pause');
-video.addEventListener('pause',()=>playBtn.textContent='▶ Play');
-video.addEventListener('ended',()=>{
- const i=advance(playlist);
- if(i!==playlist.index)load(i);
- else if(playlist.repeat==='one')load(i);
-});
-video.addEventListener('error',()=>{
- if(!video.error||!playlist.items.length)return;
- const message=`Could not play "${titleEl.textContent}" (MediaError code ${video.error.code}); skipped.`;
- status(message,true);
- const i=nextIndex(playlist);
- if(i!==playlist.index)load(i);
- else status(`${message} Nothing else to try.`,true);
-});
+const engine=createEngine({video,canvas,on:{
+ time(){seek.max=engine.duration||1;seek.value=engine.currentTime;timeEl.textContent=fmt(engine.currentTime);},
+ meta(){seek.max=engine.duration||1;durEl.textContent=fmt(engine.duration);},
+ play(){playBtn.textContent='⏸ Pause';},
+ pause(){playBtn.textContent='▶ Play';},
+ ended(){
+  const i=advance(playlist);
+  if(i!==playlist.index)load(i);
+  else if(playlist.repeat==='one')load(i);
+ },
+ // A browser error retries the item in AVPlayer once; an AVPlayer error skips it.
+ error(why,native){
+  const item=playlist.items[playlist.index];
+  if(!item)return;
+  if(native&&!item.reason){item.reason='error';status(`The browser could not play ${item.name} (${why}); trying the built-in decoders.`);load(playlist.index);return;}
+  failed(item,why);
+ },
+}});
 
 function setVolume(value,save=true){
  value=Math.min(1,Math.max(0,value));
- video.volume=value;vol.value=value;
+ engine.volume=value;vol.value=value;
  if(save)try{localStorage.setItem('pc:media:volume',String(value));}catch{}
 }
 vol.addEventListener('input',()=>setVolume(parseFloat(vol.value)));
-muteBtn.addEventListener('click',()=>{video.muted=!video.muted;muteBtn.textContent=video.muted?'Unmute':'Mute';});
+const toggleMute=()=>{engine.muted=!engine.muted;muteBtn.textContent=engine.muted?'Unmute':'Mute';};
+muteBtn.addEventListener('click',toggleMute);
 function toggleFullscreen(){
  if(document.fullscreenElement)document.exitFullscreen();
  else stage.requestFullscreen?.();
@@ -99,7 +120,7 @@ repeatBtn.addEventListener('click',()=>{
  repeatBtn.textContent=`↻ ${playlist.repeat}`;
  repeatBtn.setAttribute('aria-label',`Repeat ${playlist.repeat}`);
 });
-seek.addEventListener('input',()=>{video.currentTime=parseFloat(seek.value);});
+seek.addEventListener('input',()=>{engine.currentTime=parseFloat(seek.value);});
 listEl.addEventListener('click',event=>{
  const remove=event.target.closest('.mp-remove');
  if(remove){
@@ -110,7 +131,7 @@ listEl.addEventListener('click',event=>{
   removeAt(playlist,i);
   renderList();
   if(wasCurrent){
-   if(playlist.index<0){video.removeAttribute('src');video.load();titleEl.textContent='Nothing playing';}
+   if(playlist.index<0){loadedIndex=-1;engine.clear();titleEl.textContent='Nothing playing';}
    else load(playlist.index);
   }
   return;
@@ -126,7 +147,7 @@ document.getElementById('media-main').addEventListener('drop',event=>{event.prev
 // Open from Files: the shared picker over the Files app's storage (read-only).
 document.getElementById('media-open-files').addEventListener('click',async()=>{
  try{
-  const picked=await pickFile({accept:'audio/*,video/*',title:'Open from Files'});
+  const picked=await pickFile({accept:input.accept,title:'Open from Files'}); // the same list as Open… (the page's file input)
   if(!picked)return;
   const kind=mediaKind(picked.name);
   if(!kind){status(`"${picked.name}" is not audio or video.`,true);return;}
@@ -139,20 +160,37 @@ document.getElementById('media-open-files').addEventListener('click',async()=>{
 document.addEventListener('keydown',event=>{
  if(event.target.matches('input,button,textarea,select,[contenteditable]'))return;
  if(event.key===' '){event.preventDefault();toggle();}
- else if(event.key==='ArrowLeft'){event.preventDefault();video.currentTime=Math.max(0,video.currentTime-5);}
- else if(event.key==='ArrowRight'){event.preventDefault();video.currentTime=Math.min(video.duration||0,video.currentTime+5);}
- else if(event.key==='ArrowUp'){event.preventDefault();setVolume(video.volume+0.05);}
- else if(event.key==='ArrowDown'){event.preventDefault();setVolume(video.volume-0.05);}
+ else if(event.key==='ArrowLeft'){event.preventDefault();engine.currentTime=Math.max(0,engine.currentTime-5);}
+ else if(event.key==='ArrowRight'){event.preventDefault();engine.currentTime=Math.min(engine.duration||0,engine.currentTime+5);}
+ else if(event.key==='ArrowUp'){event.preventDefault();setVolume(engine.volume+0.05);}
+ else if(event.key==='ArrowDown'){event.preventDefault();setVolume(engine.volume-0.05);}
  else if(event.key==='n'||event.key==='N')doNext();
  else if(event.key==='p'||event.key==='P')doPrev();
- else if(event.key==='m'||event.key==='M'){video.muted=!video.muted;muteBtn.textContent=video.muted?'Unmute':'Mute';}
+ else if(event.key==='m'||event.key==='M')toggleMute();
  else if(event.key==='f'||event.key==='F')toggleFullscreen();
 });
 
 // The desktop only hides closed windows, so closing must pause playback.
-window.pcBeforeClose=()=>{video.pause();return true;};
-window.addEventListener('pagehide',()=>video.pause());
-if('mediaSession'in navigator)for(const[action,handler]of[['play',()=>video.play().catch(()=>{})],['pause',()=>video.pause()],['previoustrack',doPrev],['nexttrack',doNext]])try{navigator.mediaSession.setActionHandler(action,handler);}catch{}
+window.pcBeforeClose=()=>{engine.pause();return true;};
+window.addEventListener('pagehide',()=>engine.pause());
+if('mediaSession'in navigator)for(const[action,handler]of[['play',()=>Promise.resolve(engine.play()).catch(()=>{})],['pause',()=>engine.pause()],['previoustrack',doPrev],['nexttrack',doNext]])try{navigator.mediaSession.setActionHandler(action,handler);}catch{}
+
+// The surface the WebPC Agent's media pack drives (agent/apps/media/tools.js), whichever engine plays.
+window.webpcMedia={
+ // Add a file to the playlist and play it, like Open from Files.
+ async openBytes(name,bytes,play=true){
+  const kind=mediaKind(name);
+  if(!kind)throw new Error(`"${name}" is not audio or video`);
+  const position=playlist.items.length;
+  addEntries([{name,kind,blob:new Blob([bytes])}],false);
+  await load(position,play);
+  return{name,kind};
+ },
+ play:()=>Promise.resolve(engine.play()),
+ pause:()=>Promise.resolve(engine.pause()),
+ seek:seconds=>engine.seek(seconds),
+ state:()=>({title:titleEl.textContent,playing:!engine.paused,time:engine.currentTime,duration:Number.isFinite(engine.duration)?engine.duration:null,volume:engine.volume,muted:engine.muted,engine:engine.mode}),
+};
 
 let savedVolume=NaN;try{savedVolume=parseFloat(localStorage.getItem('pc:media:volume'));}catch{}
 setVolume(Number.isFinite(savedVolume)?savedVolume:0.8,false);

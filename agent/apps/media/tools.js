@@ -1,14 +1,14 @@
 // Media pack: drive the Media Player app (src/scripts/pc/apps/media.mjs). The app runs directly
 // in its utility page (kind iframe in catalog.yaml, no inner iframe; pcHost.appWindow('media')
-// resolves the page's own window). Live DOM: #media-video (the media element), #media-title,
-// #media-status, #media-seek, #media-volume (a 0..1 range whose input event runs the app's
-// setVolume, which clamps and saves to localStorage pc:media:volume) and the playlist #media-
-// list (li[data-i] rows with a .mp-name, the selected row carrying class "sel"). The app's own
-// "Open from Files" path builds a Blob from the picked bytes and adds it to the playlist
-// (media.mjs:134), which this pack mirrors on the video element directly: the playlist is
-// module-scoped in media.mjs, so the video element is the reachable surface. The app notes
-// (media.mjs:34) that programmatic play() can be blocked by the real-browser autoplay policy,
-// so play_file reports the live playing state plus a note instead of failing.
+// resolves the page's own window). The app plays a file in the browser's <video> or, when the
+// browser cannot play it, in libmedia's AVPlayer (src/scripts/pc/media/engine.mjs), so this pack
+// drives the app's window.webpcMedia surface, which covers both: openBytes(name, bytes) adds a
+// file to the playlist and plays it like Open from Files, plus play, pause, seek(seconds) and
+// state(). Volume goes through #media-volume (a 0..1 range whose input event runs the app's
+// setVolume, which clamps and saves to localStorage pc:media:volume); the playlist is #media-list
+// (li[data-i] rows with a .mp-name, the selected row carrying class "sel"). Programmatic play()
+// can be blocked by the real-browser autoplay policy (media.mjs addEntries), so play_file reports
+// the live playing state plus a note instead of failing.
 import { ToolError } from '../../../src/apps/ai-agent/runtime/args.mjs';
 import { mediaKind } from '../../../src/scripts/pc/media/playlist.mjs';
 
@@ -29,8 +29,14 @@ const call = (ctx, fn) => {
     });
 };
 
-// The appWindow result is the media page window itself (no inner iframe).
+// The appWindow result is the media page window itself (no inner iframe); its webpcMedia surface
+// is set when media.mjs runs.
 const page = host => host.appWindow(APP);
+const player = async host => {
+  const media = (await page(host)).webpcMedia;
+  if (!media) throw new ToolError('app_error', 'the Media Player has not finished opening; try again in a moment', '');
+  return media;
+};
 
 export const pack = { id: APP, title: 'Media Player' };
 
@@ -44,10 +50,9 @@ export const tools = [
     needs: NEEDS,
     examples: [{ args: { path: '/music/tune.mp3' }, says: 'Play this song' }],
     // readBytes (src/apps/ai-agent/runtime/files-ctx.mjs:64) gives the bytes; mediaKind
-    // (src/scripts/pc/media/playlist.mjs, the app's own type check) gates the format. The app's
-    // Open-from-Files path wraps the bytes in a Blob and plays them, so mirror that on the video
-    // element. video.play() may be rejected by the autoplay policy (media.mjs:34), which is
-    // reported as playing false plus a note, not an error.
+    // (src/scripts/pc/media/playlist.mjs, the app's own type check) gates the format. openBytes
+    // adds the file to the playlist and plays it in whichever engine can. A play() the autoplay
+    // policy rejects is reported as playing false plus a note, not an error.
     run: async (args, ctx) => call(ctx, async host => {
       const read = ctx.files?.readBytes;
       if (typeof read !== 'function') throw new ToolError('not_available', 'the Files tools are not enabled here, so no file can be played', '');
@@ -61,17 +66,11 @@ export const tools = [
       }
       const kind = mediaKind(file.name);
       if (!kind) throw new ToolError('invalid_argument', `"${file.name}" is not an audio or video file`, '');
-      const win = await page(host);
-      const video = win.document.getElementById('media-video');
-      video.src = win.URL.createObjectURL(new win.Blob([file.bytes]));
-      win.document.getElementById('media-title').textContent = file.name;
-      let note;
-      try {
-        await video.play();
-      } catch {
-        note = 'autoplay was blocked by the browser; click the Play button in the Media app to hear it';
-      }
-      return { name: file.name, kind, playing: video.paused === false, ...(note ? { note } : {}) };
+      const media = await player(host);
+      await media.openBytes(file.name, file.bytes);
+      const { playing } = media.state();
+      const note = playing ? null : 'autoplay was blocked by the browser; click the Play button in the Media app to hear it';
+      return { name: file.name, kind, playing, ...(note ? { note } : {}) };
     }),
   },
   {
@@ -82,10 +81,10 @@ export const tools = [
     effect: 'change',
     needs: NEEDS,
     examples: [{ args: {}, says: 'Pause the music' }],
-    // The app's own pause path is video.pause() (media.mjs:61 toggle()).
+    // The app's own pause path (media.mjs toggle()) is the engine's pause.
     run: async (args, ctx) => call(ctx, async host => {
-      const win = await page(host);
-      win.document.getElementById('media-video').pause();
+      const media = await player(host);
+      await media.pause();
       return { paused: true };
     }),
   },
@@ -97,16 +96,14 @@ export const tools = [
     effect: 'change',
     needs: NEEDS,
     examples: [{ args: { seconds: 30 }, says: 'Jump to 30 seconds' }],
-    // The app's own seek path is video.currentTime = the seek value (media.mjs:102). The media
-    // must be loaded first: without metadata video.duration is not finite and a seek is dropped.
+    // The app's own seek path is the engine's currentTime (media.mjs seek input). The media must
+    // be loaded first: without metadata the duration is not known and a seek is dropped.
     run: async (args, ctx) => call(ctx, async host => {
-      const win = await page(host);
-      const video = win.document.getElementById('media-video');
-      const duration = video.duration;
+      const media = await player(host);
+      const { duration } = media.state();
       if (!Number.isFinite(duration) || duration <= 0) throw new ToolError('app_error', 'no media is loaded yet; play a file first', '');
       if (args.seconds < 0 || args.seconds > duration) throw new ToolError('invalid_argument', `seconds must be between 0 and the media length (${Math.floor(duration)} s)`, '');
-      video.currentTime = args.seconds;
-      return { time: video.currentTime };
+      return { time: await media.seek(args.seconds) };
     }),
   },
   {
@@ -122,11 +119,11 @@ export const tools = [
     // would.
     run: async (args, ctx) => call(ctx, async host => {
       const win = await page(host);
-      const video = win.document.getElementById('media-video');
+      const media = await player(host);
       const vol = win.document.getElementById('media-volume');
       vol.value = String(args.percent / 100);
-      vol.dispatchEvent(new Event('input'));
-      return { volume: video.volume };
+      vol.dispatchEvent(new win.Event('input'));
+      return { volume: media.state().volume };
     }),
   },
   {
@@ -137,20 +134,15 @@ export const tools = [
     effect: 'read',
     needs: NEEDS,
     examples: [{ args: {}, says: 'What is playing?' }],
-    // Live state only: the video element for position/duration/volume/muted, #media-title for
-    // the name, and #media-list rows for the playlist (media.mjs renderList: li[data-i] with
-    // .mp-name, the selected row carrying class "sel").
+    // Live state only: the app's state() for name, position, duration, volume and mute (from
+    // whichever engine plays), and #media-list rows for the playlist (media.mjs renderList:
+    // li[data-i] with .mp-name, the selected row carrying class "sel").
     run: async (args, ctx) => call(ctx, async host => {
       const win = await page(host);
-      const video = win.document.getElementById('media-video');
+      const { title, playing, time, duration, volume, muted } = (await player(host)).state();
       const rows = [...win.document.querySelectorAll('#media-list li[data-i]')];
       return {
-        title: win.document.getElementById('media-title').textContent,
-        playing: video.paused === false,
-        time: video.currentTime,
-        duration: Number.isFinite(video.duration) ? video.duration : null,
-        volume: video.volume,
-        muted: video.muted,
+        title, playing, time, duration, volume, muted,
         playlist: rows.map(row => ({ name: row.querySelector('.mp-name')?.textContent ?? '', current: /(^|\s)sel(\s|$)/.test(row.className) })),
       };
     }),

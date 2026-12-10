@@ -9,6 +9,8 @@
 #                       { from: repo, path, sha256 }  file in the app's GitHub-release repo at its tag (re-pinned on upgrade)
 #                       { from: release, path }       file inside the app's prepared release
 #                       { url, sha256 }               fixed https URL
+#   github-files     -> { repo, tag, files: { path: sha256 } }: files committed in a GitHub repo at a tag
+#                       (fetched from raw.githubusercontent.com), for a project whose releases carry no files
 #   wasm.build       -> the command that builds this app's wasm from its source repository, at the pinned
 #                       version (required for every packaged kind: iframe app; WebPC's build never runs it, it
 #                       ships the upstream artifact). Exempt: the closed LEGACY_NON_WASM list in
@@ -173,12 +175,53 @@ apps:
     title: Media Player
     category: Utilities
     keywords: [ media, audio, video, player, music, playback ]
-    description: Play local audio and video files.
+    description: Play local audio and video files, including MKV, AVI, MPEG-TS and AC-3 or DTS audio.
     src: /pc/apps/media/
     kind: iframe
     loadTimeout: 45000
     width: 1180
     height: 720
+    # The browser's <video> plays what it can; libmedia's AVPlayer (wasm decoders built from FFmpeg)
+    # plays the rest (src/scripts/pc/media/engine.mjs). Its decoders build with this script in
+    # github.com/zhaohappy/libmedia (build/build-wasm-all.sh runs build/build-decoder.sh per codec).
+    wasm:
+      build: "./build/build-wasm-all.sh"
+    sources:
+      - type: npm-tarball
+        package: "@libmedia/avplayer"
+        version: 1.4.0
+        integrity: sha512-zoKPCjAfj/A8qq3RI5ZtItqfKHAGCttPhKiPYhqjLUZS9nUc4mD24Y0bY7rkK2ILg1Par3UohNCbMDf49PRiAg==
+        upgrade: manual
+      - type: cdn-file
+        package: "@libmedia/cheap"
+        version: 1.4.0
+        file: dist/cheap-polyfill.js
+        sha256: a04524de0c0ca689dc306c84f2fca62f47d2a0b42cd126b2a7bf0d9b5b6fa8f5
+        upgrade: manual
+      # The decoders are committed in the repo at the tag (its releases carry no files). Only the
+      # codecs browsers cannot decode ship, plus H.264, AAC and MP3, which those files often carry.
+      - type: github-files
+        repo: zhaohappy/libmedia
+        tag: v1.4.0
+        files:
+          dist/decode/aac.wasm: 9cbef85899775c7431dfffbd704d30fa185089f1f4280e2ea90be07e40b635c8
+          dist/decode/ac3.wasm: d2803836e5a9f69266312db639f07dd60f61189a017df3cf7d19aa98d512b754
+          dist/decode/dca.wasm: 2624086c71822ff6a5a229bc216241e36bb7b7bb94c5e0357c9943f7a89aa5d5
+          dist/decode/eac3.wasm: 2329e65263f9aa04cce5ced5e134c53316b67d2682f44325e6f3b5a982219461
+          dist/decode/h263.wasm: 0e4ab13c16725ec4fcbf8861bb143812a8ae6ce20d08b7c1b73a3a0645fe98be
+          dist/decode/h264.wasm: b74abea1d814b89dd66d5072f9e0845db6d6b05102536560ed6141025d602120
+          dist/decode/hevc.wasm: 76b2093b50690444e0ab43bfa9cd4d88d1abf93ac9875ac187304709b0406fa0
+          dist/decode/mp3.wasm: 357bc4c581f5381dc5d815c45965312dda9d2b906b823a79643fad8e4e662313
+          dist/decode/mpeg2video.wasm: cc08d102e889a21dec0fd5a0ddae0bb547d63eb5f3d507b7a978b10cccd3ab93
+          dist/decode/mpeg4.wasm: ceea47d2251aeb4542900a211abd588605e8556d3cbf51e4a640c05b41f58985
+          dist/decode/msmpeg4.wasm: 66f8dadd2cb6137e55895a8f7345afbe93428ddf459993949cff1ef622c58cbf
+          dist/decode/pcm.wasm: ec82fbecf825a34d35b979b727769cb8380bf1e06e61d30bb79a75c517655cc8
+          dist/decode/theora.wasm: d48daf18977707b6eb2d7f7b38a742a2541976702c388d5c7ae3560f5665d8bf
+          dist/decode/wma.wasm: a9716efc03cadfbb44dabbb4894accf6daa6f14f9a66a04c41bb110497776e80
+          dist/decode/wmv.wasm: 5aa9dcec9b97ee33a691cfd5035de86fe1bbe7dbf62acfedf15f112905cfb934
+          dist/resample/resample.wasm: fbda85374fdb593fe72a73d8dd29d3b4e4a5695439f56ffd53d7928671de238b
+          dist/stretchpitch/stretchpitch.wasm: 9397d474f85fbf3d0bc6b5b78bb500d0329a7a2c4ce212c8531cd56514434a7a
+        upgrade: manual
   - id: cyberchef
     enabled: true
     title: CyberChef

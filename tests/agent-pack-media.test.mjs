@@ -1,8 +1,8 @@
 // Unit tests for the Media Player pack: agent/apps/media/tools.js and skills.md.
-// The fake media page mirrors the app DOM (src/scripts/pc/apps/media.mjs + the page markup):
-// #media-video (the media element), #media-title, #media-volume (0..1 range whose input event
-// runs the app's setVolume) and the #media-list li[data-i] rows with a .mp-name, the selected
-// row carrying class "sel". ctx.files.readBytes is the Files context from
+// The fake media page mirrors the app (src/scripts/pc/apps/media.mjs + the page markup): its
+// window.webpcMedia surface (openBytes, play, pause, seek, state) over a fake media element,
+// #media-title, #media-volume (0..1 range whose input event runs the app's setVolume) and the
+// #media-list li[data-i] rows with a .mp-name, the selected row carrying class "sel". ctx.files.readBytes is the Files context from
 // src/apps/ai-agent/runtime/files-ctx.mjs (bytes out, coded errors in).
 // Run: node --test tests/agent-pack-media.test.mjs
 import { test } from 'node:test';
@@ -63,7 +63,22 @@ const fakeMedia = () => {
   };
   const Blob = class { constructor(parts) { this.parts = parts; } };
   const URL = { createObjectURL: () => `blob:fake-${++state.blobUrls}` };
-  const win = { document, Blob, URL };
+  // The app's webpcMedia (media.mjs): openBytes loads the bytes as an object URL and plays them
+  // (a play the autoplay policy rejects leaves them loaded); state reads the playing engine.
+  const webpcMedia = {
+    async openBytes(name, bytes, play = true) {
+      video.src = URL.createObjectURL(new Blob([bytes]));
+      title.textContent = name;
+      if (play) await video.play().catch(() => {});
+      return { name };
+    },
+    play: () => video.play(),
+    pause: async () => video.pause(),
+    seek: seconds => { video.currentTime = seconds; return video.currentTime; },
+    state: () => ({ title: title.textContent, playing: !video.paused, time: video.currentTime, duration: Number.isFinite(video.duration) ? video.duration : null, volume: video.volume, muted: video.muted }),
+  };
+  const Event = class { constructor(type) { this.type = type; } };
+  const win = { document, Blob, URL, Event, webpcMedia };
   const host = { appWindow: async () => { state.opened += 1; return win; } };
   const files = {
     readBytes: path => {
@@ -299,4 +314,17 @@ test('every skill opens by launching the media app, then uses numbered media ste
 test('skill steps and tools lines validate against the runtime checkArgs', () => {
   const errors = checkSkills(skills, byName, { checkArgs: (tool, args) => checkArgs(tool, args, { choices }) });
   assert.deepEqual(errors, []);
+});
+
+test('every media tool reports a Media Player that has not finished opening as app_error', async () => {
+  const media = fakeMedia();
+  delete media.win.webpcMedia;
+  for (const [name, args] of [['media.play_file', { path: '/music/tune.mp3' }], ['media.pause', {}], ['media.seek', { seconds: 1 }], ['media.volume', { percent: 50 }], ['media.status', {}]]) {
+    await assert.rejects(media.runTool(name, args), error => {
+      assert.ok(error instanceof ToolError, name);
+      assert.equal(error.type, 'app_error', name);
+      assert.match(error.message, /has not finished opening/, name);
+      return true;
+    });
+  }
 });

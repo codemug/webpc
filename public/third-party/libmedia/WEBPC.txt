@@ -1,0 +1,22 @@
+libmedia 1.4.0 (AVPlayer), LGPL-3.0-or-later
+Upstream: https://github.com/zhaohappy/libmedia/tree/v1.4.0
+Player: https://registry.npmjs.org/@libmedia/avplayer/-/avplayer-1.4.0.tgz (sha512-zoKPCjAfj/A8qq3RI5ZtItqfKHAGCttPhKiPYhqjLUZS9nUc4mD24Y0bY7rkK2ILg1Par3UohNCbMDf49PRiAg==)
+Polyfill: https://cdn.jsdelivr.net/npm/@libmedia/cheap@1.4.0/dist/cheap-polyfill.js (sha256 a04524de0c0ca689dc306c84f2fca62f47d2a0b42cd126b2a7bf0d9b5b6fa8f5)
+Decoder: https://raw.githubusercontent.com/zhaohappy/libmedia/v1.4.0/dist/decode/aac.wasm (sha256 9cbef85899775c7431dfffbd704d30fa185089f1f4280e2ea90be07e40b635c8)
+Decoder: https://raw.githubusercontent.com/zhaohappy/libmedia/v1.4.0/dist/decode/ac3.wasm (sha256 d2803836e5a9f69266312db639f07dd60f61189a017df3cf7d19aa98d512b754)
+Decoder: https://raw.githubusercontent.com/zhaohappy/libmedia/v1.4.0/dist/decode/dca.wasm (sha256 2624086c71822ff6a5a229bc216241e36bb7b7bb94c5e0357c9943f7a89aa5d5)
+Decoder: https://raw.githubusercontent.com/zhaohappy/libmedia/v1.4.0/dist/decode/eac3.wasm (sha256 2329e65263f9aa04cce5ced5e134c53316b67d2682f44325e6f3b5a982219461)
+Decoder: https://raw.githubusercontent.com/zhaohappy/libmedia/v1.4.0/dist/decode/h263.wasm (sha256 0e4ab13c16725ec4fcbf8861bb143812a8ae6ce20d08b7c1b73a3a0645fe98be)
+Decoder: https://raw.githubusercontent.com/zhaohappy/libmedia/v1.4.0/dist/decode/h264.wasm (sha256 b74abea1d814b89dd66d5072f9e0845db6d6b05102536560ed6141025d602120)
+Decoder: https://raw.githubusercontent.com/zhaohappy/libmedia/v1.4.0/dist/decode/hevc.wasm (sha256 76b2093b50690444e0ab43bfa9cd4d88d1abf93ac9875ac187304709b0406fa0)
+Decoder: https://raw.githubusercontent.com/zhaohappy/libmedia/v1.4.0/dist/decode/mp3.wasm (sha256 357bc4c581f5381dc5d815c45965312dda9d2b906b823a79643fad8e4e662313)
+Decoder: https://raw.githubusercontent.com/zhaohappy/libmedia/v1.4.0/dist/decode/mpeg2video.wasm (sha256 cc08d102e889a21dec0fd5a0ddae0bb547d63eb5f3d507b7a978b10cccd3ab93)
+Decoder: https://raw.githubusercontent.com/zhaohappy/libmedia/v1.4.0/dist/decode/mpeg4.wasm (sha256 ceea47d2251aeb4542900a211abd588605e8556d3cbf51e4a640c05b41f58985)
+Decoder: https://raw.githubusercontent.com/zhaohappy/libmedia/v1.4.0/dist/decode/msmpeg4.wasm (sha256 66f8dadd2cb6137e55895a8f7345afbe93428ddf459993949cff1ef622c58cbf)
+Decoder: https://raw.githubusercontent.com/zhaohappy/libmedia/v1.4.0/dist/decode/pcm.wasm (sha256 ec82fbecf825a34d35b979b727769cb8380bf1e06e61d30bb79a75c517655cc8)
+Decoder: https://raw.githubusercontent.com/zhaohappy/libmedia/v1.4.0/dist/decode/theora.wasm (sha256 d48daf18977707b6eb2d7f7b38a742a2541976702c388d5c7ae3560f5665d8bf)
+Decoder: https://raw.githubusercontent.com/zhaohappy/libmedia/v1.4.0/dist/decode/wma.wasm (sha256 a9716efc03cadfbb44dabbb4894accf6daa6f14f9a66a04c41bb110497776e80)
+Decoder: https://raw.githubusercontent.com/zhaohappy/libmedia/v1.4.0/dist/decode/wmv.wasm (sha256 5aa9dcec9b97ee33a691cfd5035de86fe1bbe7dbf62acfedf15f112905cfb934)
+Decoder: https://raw.githubusercontent.com/zhaohappy/libmedia/v1.4.0/dist/resample/resample.wasm (sha256 fbda85374fdb593fe72a73d8dd29d3b4e4a5695439f56ffd53d7928671de238b)
+Decoder: https://raw.githubusercontent.com/zhaohappy/libmedia/v1.4.0/dist/stretchpitch/stretchpitch.wasm (sha256 9397d474f85fbf3d0bc6b5b78bb500d0329a7a2c4ce212c8531cd56514434a7a)
+Unmodified. The Media Player plays a file in the browser's own <video> and hands the files the browser cannot play to AVPlayer (src/scripts/pc/media/engine.mjs), which loads these files from /pc/vendor/libmedia/ and nothing else: getWasm names every wasm file, so AVPlayer never falls back to its CDN. WebPC ships the decoders for codecs browsers cannot decode (HEVC, MPEG-1/2, MPEG-4 Part 2, MS-MPEG-4, H.263, WMV, Theora, AC-3, E-AC-3, DTS, WMA, PCM) plus H.264, AAC and MP3. See docs/webpc/media.md.
