@@ -254,53 +254,6 @@ apps:
     description: vscode.dev — opens in a new tab.
     src: https://vscode.dev/
     kind: external
-  - id: nettools
-    enabled: true
-    title: Network Tools
-    category: Utilities
-    keywords: [ network, security, dns, subnet, rdap, whois, certificate, ping, traceroute, mtr, latency, password, encrypt, age ]
-    description: DNS, domain and IP lookups, global ping, subnets, latency, password strength and file encryption.
-    src: /pc/apps/nettools/
-    kind: iframe
-    loadTimeout: 45000
-    width: 1280
-    height: 800
-    sources:
-      - type: npm
-        package: "@zxcvbn-ts/core"
-        version: 4.3.0
-        upgrade: auto
-      - type: npm
-        package: "@zxcvbn-ts/language-common"
-        version: 4.2.0
-        upgrade: auto
-      - type: npm
-        package: "@zxcvbn-ts/language-en"
-        version: 4.1.2
-        upgrade: auto
-      - type: npm
-        package: age-encryption
-        version: 0.3.1
-        upgrade: auto
-  - id: packets
-    enabled: true
-    title: Packet Viewer
-    category: Developer
-    keywords: [ network, packets, pcap, pcapng, wireshark, capture, dissect ]
-    description: Inspect pcap and pcapng captures with Wireshark dissectors, locally.
-    src: /pc/apps/packets/
-    kind: iframe
-    loadTimeout: 45000
-    width: 1280
-    height: 800
-    wasm:
-      build: "make"
-    sources:
-      - type: npm-tarball
-        package: "@goodtools/wiregasm"
-        version: 2.0.1
-        integrity: sha512-cgNo4WjsKvYzqZ6vfjXiUdvENFMbj4WOGrc7Y5bCjS6t2ax3ZH1hw4PRnwYq3IOZPNHEcgiQRf53iYjNxZ7o8g==
-        upgrade: auto
   - id: ai-agent
     enabled: true
     title: WebPC Agent

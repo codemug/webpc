@@ -24,7 +24,7 @@ import { execReplyToToolResult } from '../src/apps/ai-agent/agent.js';
 const HERE = dirname(fileURLToPath(import.meta.url));
 const SKILLS_MD = readFileSync(join(HERE, '..', 'agent', 'apps', 'terminal', 'skills.md'), 'utf8');
 // The enabled app ids scripts/agent/build.mjs resolves the live 'apps' enum with (catalog.yaml).
-const APP_IDS = ['gridcraft', 'wordcraft', 'deckcraft', 'terminal', 'sqliteviz', 'files', 'media', 'cyberchef', 'vscode', 'nettools', 'packets', 'ai-agent', 'lightcraft', 'figcraft', 'pdfcraft', 'soundcraft', 'beepbox', 'filmcraft', 'cadcraft', 'vectorcraft', 'photocraft', 'effectcraft', 'materialcraft', 'texturecraft', 'excalidraw', 'vert'];
+const APP_IDS = ['gridcraft', 'wordcraft', 'deckcraft', 'terminal', 'sqliteviz', 'files', 'media', 'cyberchef', 'vscode', 'ai-agent', 'lightcraft', 'figcraft', 'pdfcraft', 'soundcraft', 'beepbox', 'filmcraft', 'cadcraft', 'vectorcraft', 'photocraft', 'effectcraft', 'materialcraft', 'texturecraft', 'excalidraw', 'vert'];
 const choices = name => (name === 'apps' || name === 'windows' ? APP_IDS : []);
 const byName = name => tools.find(tool => tool.name === name) ?? desktopTools.find(tool => tool.name === name) ?? systemTools.find(tool => tool.name === name);
 const NEXT = 'call system.sleep seconds=3, then terminal.status, until state is running';

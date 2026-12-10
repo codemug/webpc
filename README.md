@@ -25,7 +25,7 @@
 
 ## Why WebPC
 
-- **Real apps, not mock-ups.** The Storytold Craft editors are full Rust and WebAssembly applications. The Terminal runs Alpine Linux on a real Linux kernel compiled to WebAssembly. The Packet Viewer runs Wireshark's own dissectors. WebPC Agent, the built-in assistant, runs language models on your GPU.
+- **Real apps, not mock-ups.** The Storytold Craft editors are full Rust and WebAssembly applications. The Terminal runs Alpine Linux on a real Linux kernel compiled to WebAssembly. WebPC Agent, the built-in assistant, runs language models on your GPU.
 - **Nothing leaves your machine.** Opening an app makes zero requests to any other host. The smoke checks and browser tests assert this for each app. Your files stay in your browser's storage, and network tools only reach out when you press their button.
 - **No server.** WebPC is a static site: drop the build into any host and serve it at `/pc/`.
 - **WebPC Agent, one click away.** A friendly on-device assistant slides in from the taskbar over the right third of the screen. It can read the files you grant, search the web and run code in the Terminal, and it keeps your chat while hidden.
@@ -38,7 +38,7 @@
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/images/desktop.png" alt="The WebPC desktop with 27 app icons and the WebPC wordmark"><br><b>The desktop.</b> Drag icons anywhere (they snap to a grid and stay put), right-click an app to open it in a WebPC window, a new browser window or a tab, and use windows, a taskbar, an app launcher, full keyboard control, and light and dark themes.</td>
+    <td width="50%"><img src="docs/images/desktop.png" alt="The WebPC desktop with 24 app icons and the WebPC wordmark"><br><b>The desktop.</b> Drag icons anywhere (they snap to a grid and stay put), right-click an app to open it in a WebPC window, a new browser window or a tab, and use windows, a taskbar, an app launcher, full keyboard control, and light and dark themes.</td>
     <td width="50%"><img src="docs/images/terminal.png" alt="A Linux terminal showing an ASCII Mandelbrot set rendered by Python"><br><b>Terminal.</b> Real Alpine Linux with a shell, Python and Node.js. It runs offline, and your files survive a reload.</td>
   </tr>
   <tr>
@@ -47,7 +47,7 @@
   </tr>
   <tr>
     <td><img src="docs/images/texturecraft.jpg" alt="TextureCraft painting a rusty red material onto a 3D sphere"><br><b>TextureCraft.</b> Paint and bake PBR textures onto 3D meshes.</td>
-    <td><img src="docs/images/packets.png" alt="Packet Viewer dissecting DNS, TCP and HTTP packets with a protocol tree and hex dump"><br><b>Packet Viewer.</b> Open pcap and pcapng captures with Wireshark 4.6 dissectors, compiled to WebAssembly.</td>
+    <td><img src="docs/images/wordcraft.png" alt="WordCraft with a garden plan: a heading, a paragraph and a three-item bulleted list"><br><b>WordCraft.</b> A word processor compiled to WebAssembly. It edits .docx natively and can also save RTF and Markdown.</td>
   </tr>
   <tr>
     <td><img src="docs/images/buddy.png" alt="WebPC Agent's panel open over the right third of the WebPC desktop, greeting with Hi, I'm WebPC Agent"><br><b>WebPC Agent.</b> Your on-device sidekick, opened from the taskbar. Local models with tools for files, the web, OCR, background removal and running code in the Terminal. An optional cloud model uses your own key.</td>
@@ -63,8 +63,8 @@
 | **Creative** | FilmCraft · EffectCraft · SoundCraft · BeepBox · PhotoCraft · LightCraft · VectorCraft · FigCraft · CADCraft · MaterialCraft · TextureCraft · Excalidraw |
 | **Games** | EmulatorJS (RetroArch's Nintendo 64, Super Nintendo and PlayStation cores; bring your own games) |
 | **Built in** | WebPC Agent, the assistant behind the taskbar's WebPC Agent button (not a desktop app) |
-| **Developer** | Terminal (Alpine Linux) · Packet Viewer (Wireshark dissectors) · VS Code (opens vscode.dev) |
-| **Utilities** | Files · Media Player (also MKV, AVI, MPEG-TS and AC-3 or DTS audio, through libmedia) · SQLiteViz · CyberChef · Network Tools (DNS, RDAP, global ping, subnets, password strength, age encryption) · VERT (opens vert.sh) |
+| **Developer** | Terminal (Alpine Linux) · VS Code (opens vscode.dev) |
+| **Utilities** | Files · Media Player (also MKV, AVI, MPEG-TS and AC-3 or DTS audio, through libmedia) · SQLiteViz · CyberChef · VERT (opens vert.sh) |
 
 ## WebPC Agent
 
@@ -136,9 +136,9 @@ Each entry under `apps:` has a desktop entry (`title`, `category`, `keywords`, `
 | Source type | Pinned by | Used for |
 |---|---|---|
 | `github-release` | tag, asset URL and SHA-256 (plus an optional pinned licence file) | the Craft apps, SQLiteViz, BeepBox, CyberChef, EmulatorJS |
-| `npm` | exact version, matching `package.json` and the lockfile | xterm, Excalidraw, the Network Tools libraries |
-| `npm-tarball` | version and SRI integrity | wiregasm (Packet Viewer) |
-| `cdn-file` | package, version, file and SHA-256 | Transformers.js, Readability |
+| `npm` | exact version, matching `package.json` and the lockfile | xterm, Excalidraw, MiniSearch |
+| `npm-tarball` | version and SRI integrity | libmedia's AVPlayer (the Media Player) |
+| `cdn-file` | package, version, file and SHA-256 | Transformers.js, Readability, libmedia's polyfill |
 | `github-files` | repo, tag and a SHA-256 per file | libmedia's decoders (the Media Player) |
 | `huggingface` | model repo and commit | WebPC Agent's models |
 
@@ -184,7 +184,6 @@ WebPC's own code is released under the [MIT License](LICENSE). The apps it bundl
 WebPC stands on excellent open-source work, including:
 - the [Storytold](https://github.com/storytold) Craft apps;
 - [unkernel](https://github.com/pithings/unkernel) and [Alpine Linux](https://alpinelinux.org);
-- [wiregasm](https://github.com/good-tools/wiregasm) and Wireshark;
 - [Transformers.js](https://github.com/huggingface/transformers.js);
 - [libmedia](https://github.com/zhaohappy/libmedia), whose AVPlayer plays the files the browser cannot;
 - [Excalidraw](https://github.com/excalidraw/excalidraw), [CyberChef](https://github.com/gchq/CyberChef), [SQLiteViz](https://github.com/lana-k/sqliteviz), [BeepBox](https://github.com/johnnesky/beepbox), [EmulatorJS](https://github.com/EmulatorJS/EmulatorJS) with [RetroArch](https://github.com/libretro/RetroArch)'s libretro cores, and [xterm.js](https://github.com/xtermjs/xterm.js).

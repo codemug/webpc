@@ -33,8 +33,6 @@ Candidates that made it onto the desktop on this branch (the registry remains th
 - **FilmCraft 0.20.1, CADCraft 0.20.1, VectorCraft 0.24.1, PhotoCraft 0.23.1, EffectCraft 0.24.1, MaterialCraft 0.4.1, TextureCraft 0.6.1** — pinned official releases; the last five (plus SoundCraft) run in standalone mode because their web builds ship no host bridge. [Craft integration notes](craft-apps.md).
 - **SQLiteViz 0.32.1, BeepBox 4.2.2** — pinned releases integrated unmodified. [Static web apps](static-apps.md).
 - **Files, Media Player** — WebPC-native apps over the browser's own OPFS and `<video>` element; no external assets, and Files is the cross-app open/save bridge. [Files](files.md), [Media Player](media.md).
-- **Network Tools** — WebPC-native tools (pinned npm dependencies, esbuild-bundled): local subnet/latency plus DoH, RDAP/crt.sh/Shodan and keyless Globalping lookups, and local zxcvbn/age. [Network and Security Tools](nettools.md).
-- **Packet Viewer** — Wireshark 4.6 dissection via wiregasm 2.0.0 (pinned verified tarball, ~21 MB WASM engine on demand), fully local. [Packet Viewer](packets.md).
 - **AI Agent** — image input on the Qwen models, opt-in user-keyed cloud model, feature-detected Chrome built-in AI, Files grant tools and `search_files`, and `run_code` into the Linux guest. [AI Agent](ai-agent.md).
 
 Still research only (not in the registry):
@@ -47,3 +45,5 @@ Still research only (not in the registry):
 - **DuckDB-Wasm** — a stronger future data-workbench option; still not arbitrary remote-database access.
 - **Mermaid Live Editor** — still not integrated; its optional external rendering/sharing integrations would need to be disabled or explicitly disclosed in a local deployment.
 - **Nodecast TV** — research only with its own doc; hosting choice pending, since GitHub Pages cannot run its Node/FFmpeg backend. [Nodecast TV](nodecast-tv.md)
+
+Network Tools and Packet Viewer were removed on 2026-12-10 to keep the site under GitHub Pages' 1 GB limit (about 23 MB together).

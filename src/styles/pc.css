@@ -77,13 +77,11 @@ body { margin: 0; }
 .pc-icon-excalidraw { --from: #fde047; --to: #ca8a04; }
 .pc-icon-terminal { --from: #818cf8; --to: #4338ca; }
 .pc-icon-vscode { --from: #a5b4fc; --to: #3730a3; }
-.pc-icon-packets { --from: #64748b; --to: #1e293b; }
 .pc-icon-sqliteviz { --from: #a78bfa; --to: #6d28d9; }
 .pc-icon-cyberchef { --from: #c084fc; --to: #9333ea; }
 .pc-icon-vert { --from: #4ade80; --to: #15803d; }
 .pc-icon-files { --from: #8b5cf6; --to: #4c1d95; }
 .pc-icon-media { --from: #10b981; --to: #065f46; }
-.pc-icon-nettools { --from: #a3e635; --to: #3f6212; }
 .pc-icon-about { --from: #94a3b8; --to: #475569; }
 .pc-desktop-hint { position: absolute; left: 28px; bottom: 20px; margin: 0; font: 10px var(--font-mono); color: var(--color-text-muted); max-width: calc(100% - 56px); line-height: 1.7; }
 .pc-touch-hint { display: none; }

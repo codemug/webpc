@@ -41,10 +41,10 @@ test('github release with a pinned licence file: the licence at the new tag is h
 test('npm: the catalog version changes and npm installs that exact version', async () => {
   const root = sandbox();
   const installs = [];
-  const changed = await applyApp([{ app: 'nettools', index: 3, type: 'npm', from: '0.3.1', to: '0.3.2' }], { root, hash, npmInstall: (dir, spec) => installs.push([dir, spec]) });
+  const changed = await applyApp([{ app: 'ai-agent', index: 1, type: 'npm', from: '7.2.0', to: '7.2.1' }], { root, hash, npmInstall: (dir, spec) => installs.push([dir, spec]) });
   assert.deepEqual(changed.sort(), ['catalog.yaml', 'package-lock.json', 'package.json']);
-  assert.deepEqual(installs, [[root, 'age-encryption@0.3.2']]);
-  assert.equal(parse(readFileSync(join(root, 'catalog.yaml'), 'utf8')).apps.find(a => a.id === 'nettools').sources[3].version, '0.3.2');
+  assert.deepEqual(installs, [[root, 'minisearch@7.2.1']]);
+  assert.equal(parse(readFileSync(join(root, 'catalog.yaml'), 'utf8')).apps.find(a => a.id === 'ai-agent').sources[1].version, '7.2.1');
 });
 
 test('alpine: the lock file is rewritten from the index and the catalog is untouched', async () => {
