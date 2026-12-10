@@ -29,6 +29,12 @@ export async function paragraphs(craft) {
   return blocks.map((block, index) => ({ index, style: block.style ?? '', text: block.text ?? '', len: block.len ?? String(block.text ?? '').length }));
 }
 
+/** The error for an edit that needs text when the document has none: type the user's text first. */
+const emptyDocument = what => new ToolError('invalid_argument', `the document is empty, so ${what}; type the user's text first with wordcraft.insert_text, then make this change`, callLine('wordcraft.insert_text', {}));
+
+/** True when every paragraph is blank. */
+const isEmpty = list => list.every(p => !String(p.text).trim());
+
 const norm = text => String(text ?? '').replace(/\s+/g, ' ').trim().replace(/[.!?:;,]+$/, '').toLowerCase();
 
 /**
@@ -40,6 +46,7 @@ export function findParagraph(list, text, { tool, args, param }) {
   const want = norm(text);
   const hit = list.find(p => norm(p.text) === want) ?? list.find(p => want && norm(p.text).startsWith(want)) ?? list.find(p => want && norm(p.text).includes(want));
   if (hit) return hit;
+  if (isEmpty(list)) throw emptyDocument(`no paragraph has the text "${text}"`);
   const texts = list.map(p => p.text).filter(Boolean);
   const near = closest(String(text), texts, 1)[0];
   const shown = texts.slice(0, 12).map(t => `"${t.slice(0, 60)}"`).join(', ');
@@ -51,6 +58,12 @@ const paragraphAt = (list, index, tool) => {
   if (!hit) throw new ToolError('invalid_argument', `there is no paragraph ${index}; the document has ${list.length} (0 to ${list.length - 1})`, callLine('wordcraft.get_text', {}));
   return hit;
 };
+
+/** find_replace's error for a phrase that is not there: says so, or that the document is empty. */
+async function notFound(craft, find, tail) {
+  if (isEmpty(await paragraphs(craft))) return emptyDocument(`"${find}" is not in it`);
+  return new ToolError('invalid_argument', `"${find}" is not in the document${tail}`, callLine('wordcraft.get_text', {}));
+}
 
 /** Close WordCraft's Home screen if it is showing (it stays up after file.new from the API). */
 async function showDocument(craft) {
@@ -191,12 +204,12 @@ export const tools = [
       const craft = await app(ctx);
       if (args.limit === 1) {
         try { await craft.execute('select.text', { text: args.find, occurrence: 1 }); }
-        catch { throw new ToolError('invalid_argument', `"${args.find}" is not in the document`, callLine('wordcraft.get_text', {})); }
+        catch { throw await notFound(craft, args.find, ''); }
         await craft.execute('text.insert', { text: args.replace, raw: true });
         return { replaced: 1, paragraphs: await summary(craft) };
       }
       const { replaced = 0 } = (await craft.execute('edit.replaceAll', { text: args.find, with: args.replace })) ?? {};
-      if (!replaced) throw new ToolError('invalid_argument', `"${args.find}" is not in the document, so nothing was replaced`, callLine('wordcraft.get_text', {}));
+      if (!replaced) throw await notFound(craft, args.find, ', so nothing was replaced');
       return { replaced, paragraphs: await summary(craft) };
     },
   },

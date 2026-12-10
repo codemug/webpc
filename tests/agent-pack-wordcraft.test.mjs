@@ -192,6 +192,14 @@ test('find_replace replaces every match, or only the first, and refuses a phrase
   await assert.rejects(wc.run('wordcraft.find_replace', { find: 'missing', replace: 'x' }), error => error.type === 'invalid_argument' && /not in the document/.test(error.message));
 });
 
+test('an edit on an empty document says it is empty and points to typing the text first', async () => {
+  const wc = fakeWordcraft();
+  const empty = error => error.type === 'invalid_argument' && /document is empty/.test(error.message) && /wordcraft\.insert_text/.test(error.fix);
+  await assert.rejects(wc.run('wordcraft.find_replace', { find: 'soon', replace: 'later' }), empty);
+  await assert.rejects(wc.run('wordcraft.find_replace', { find: 'soon', replace: 'later', limit: 1 }), empty);
+  await assert.rejects(wc.run('wordcraft.make_list', { kind: 'bullet', from_text: 'milk', to_text: 'eggs' }), empty);
+});
+
 test('bold_selection bolds the paragraph at the cursor when nothing is selected', async () => {
   const wc = fakeWordcraft({ paragraphs: ['A', 'B'] });
   await wc.run('wordcraft.insert_after', { text: 'C', after: 'B' });
