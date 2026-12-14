@@ -636,10 +636,10 @@ apps:
     sources:
       - type: github-release
         repo: storytold/texturecraft
-        tag: v0.6.1
+        tag: v0.7.3
         asset: texturecraft-web-*.zip
-        url: https://github.com/storytold/texturecraft/releases/download/v0.6.1/texturecraft-web-0.6.1.zip
-        sha256: 6dea6a9f77a161cba3258ab4c6db591bdb4dd32b7385d16a7db997ab671a5f3b
+        url: https://github.com/storytold/texturecraft/releases/download/v0.7.3/texturecraft-web-0.7.3.zip
+        sha256: ea71c7c287b6677c04d00c2b74957206679dc54454273330f79855cc144280d0
         upgrade: auto
   - id: excalidraw
     enabled: true
