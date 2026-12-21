@@ -1,5 +1,5 @@
-LightCraft 0.21.1
-Upstream: https://github.com/storytold/lightcraft/tree/v0.21.1
-Release: https://github.com/storytold/lightcraft/releases/download/v0.21.1/lightcraft-web-0.21.1.zip
-SHA-256: 57147383a46eaab3b0cc036acf9443b221450c6a19f5dc303ae165bb9678b8cb
+LightCraft 0.23.0
+Upstream: https://github.com/storytold/lightcraft/tree/v0.23.0
+Release: https://github.com/storytold/lightcraft/releases/download/v0.23.0/lightcraft-web-0.23.0.zip
+SHA-256: faacfa9880e271130ddb2fa7f732a0fa5c9a10ce9cabe1b9aa8b193b4e60ed27
 Official WASM, JavaScript and embedded assets are preserved. WebPC injects a shared audio guard (webpc-audio-guard.js) and a small entry script (webpc-bootstrap.js) for storage safety, focus, session handling and the SoundCraft Enable-audio gate. Precompressed siblings and hosting-specific header templates are omitted. See docs/webpc/craft-apps.md.

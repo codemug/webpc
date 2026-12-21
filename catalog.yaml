@@ -335,10 +335,10 @@ apps:
     sources:
       - type: github-release
         repo: storytold/lightcraft
-        tag: v0.21.1
+        tag: v0.23.0
         asset: lightcraft-web-*.zip
-        url: https://github.com/storytold/lightcraft/releases/download/v0.21.1/lightcraft-web-0.21.1.zip
-        sha256: 57147383a46eaab3b0cc036acf9443b221450c6a19f5dc303ae165bb9678b8cb
+        url: https://github.com/storytold/lightcraft/releases/download/v0.23.0/lightcraft-web-0.23.0.zip
+        sha256: faacfa9880e271130ddb2fa7f732a0fa5c9a10ce9cabe1b9aa8b193b4e60ed27
         upgrade: auto
   - id: figcraft
     enabled: true
