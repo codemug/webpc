@@ -1,11 +1,11 @@
-// Fail the build when dist/ is over budget. GitHub Pages limits a site to 1 GB, and the host
-// site adds its own pages, so WebPC keeps a margin.
+// Fail the build when dist/ is over budget. GitHub Pages allows 1 GiB (~1,073 MB), so WebPC
+// keeps a comfortable margin under 1,000 MB.
 import { readdirSync, lstatSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ROOT } from './catalog.mjs';
 
-export const BUDGET_MB = 990;
+export const BUDGET_MB = 1000;
 
 /** Apparent size in bytes of every regular file under dir (symlinks are not followed). */
 export function dirBytes(dir) {

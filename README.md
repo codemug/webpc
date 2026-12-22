@@ -100,7 +100,7 @@ flowchart LR
    - downloads and verifies each enabled app;
    - builds the static site;
    - removes the pages and files of disabled apps;
-   - fails if the result exceeds 990 MB (GitHub Pages allows 1 GB).
+   - fails if the result exceeds 1,000 MB (GitHub Pages allows 1 GiB).
 3. **CI** runs the tests and the build on every push. On `main` it deploys the site to GitHub Pages at [webpc-app.github.io](https://webpc-app.github.io/pc/), publishes the [`latest-dist`](https://github.com/webpc-app/webpc-app.github.io/releases/tag/latest-dist) release tarball, and keeps one rolling draft of the next version:
     - the version is a semver tag, bumped from the commits since the last published release: any `type!:` subject or `BREAKING CHANGE` in a body is a major, any `feat` a minor, otherwise a patch, and the first is `v0.1.0`;
     - on every push the draft's assets are replaced, its target moves to the pushed commit and its notes are rewritten: one line per non-merge commit, newest first, capped at 100 lines;
