@@ -133,10 +133,10 @@ apps:
         sha256: 72a89c2638ec4cb69767b2071d9a3492134cb00c00168c5c32a932859524ae7f
         upgrade: manual
       - type: github-release
-        repo: codemug/webpc
+        repo: webpc-app/webpc-app.github.io
         tag: terminal-data-v1
         asset: webpc-terminal-data-v1.kwsparse.gz
-        url: https://github.com/codemug/webpc/releases/download/terminal-data-v1/webpc-terminal-data-v1.kwsparse.gz
+        url: https://github.com/webpc-app/webpc-app.github.io/releases/download/terminal-data-v1/webpc-terminal-data-v1.kwsparse.gz
         sha256: 058a918d3772ddb5976692aa093e8ef1c6368a75a376e800ea39f0877ce413bd
         upgrade: manual
   - id: sqliteviz

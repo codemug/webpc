@@ -4,7 +4,7 @@ import { apps, buddy, categories } from '../../scripts/pc/registry.mjs';
 ---
 <div class="pc-shell" data-pc>
   <header class="pc-topbar">
-    <a href="/" class="pc-home" aria-label="Back to Usman Shahid's site"><span aria-hidden="true">↖</span> usmanshahid<span class="pc-domain">.is-a.dev</span></a>
+    <a href="https://usmanshahid.is-a.dev" class="pc-home" aria-label="Usman Shahid's site"><span aria-hidden="true">↖</span> usmanshahid<span class="pc-domain">.is-a.dev</span></a>
     <span class="pc-breadcrumb">/ <strong>WebPC</strong></span>
     <div class="pc-top-actions">
       <button type="button" data-open-app="about" class="pc-icon-button" aria-label="Help" title="Help"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17v.01"/></svg></button>
@@ -38,11 +38,11 @@ import { apps, buddy, categories } from '../../scripts/pc/registry.mjs';
     {apps.map(app => <button type="button" class="pc-launcher-app" data-open-app={app.id} data-app-result={app.id}><AppIcon id={app.id} icon={app.icon}/><span><strong>{app.title}</strong><small>{app.description}</small></span><span aria-hidden="true">↗</span></button>)}
     <p class="pc-launcher-empty" data-app-empty hidden>No apps found. Try another search.</p>
     </div>
-    <div class="pc-launcher-footer"><span>Runs in your browser</span><a href="/">Back to site ↗</a></div>
+    <div class="pc-launcher-footer"><span>Runs in your browser</span><a href="https://github.com/webpc-app/webpc-app.github.io">GitHub ↗</a></div>
   </section>
   {buddy ? <aside id="pc-buddy" class="pc-buddy" aria-label="WebPC Agent" inert><div class="pc-buddy-body"></div></aside> : <Fragment />}
   <p class="pc-sr-only" data-announcement role="status" aria-live="polite"></p>
-  <noscript><div class="pc-no-script">WebPC needs JavaScript to open its apps. <a href="/pc/apps/gridcraft/">Open GridCraft directly</a> or <a href="/">return to the site</a>.</div></noscript>
+  <noscript><div class="pc-no-script">WebPC needs JavaScript to open its apps. <a href="/pc/apps/gridcraft/">Open GridCraft directly</a> or <a href="https://github.com/webpc-app/webpc-app.github.io">view the project on GitHub</a>.</div></noscript>
 </div>
 <template id="pc-help-icon"><svg class="pc-app-icon pc-icon-about" viewBox="0 0 64 64" fill="none" aria-hidden="true"><circle cx="32" cy="32" r="21" stroke="currentColor" stroke-width="3"/><circle cx="32" cy="22" r="3" fill="currentColor"/><path d="M32 31v13" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></template>
 <template id="pc-about-content">
@@ -54,7 +54,7 @@ import { apps, buddy, categories } from '../../scripts/pc/registry.mjs';
     <dl><div><dt>Open an app</dt><dd>Double-click its desktop icon, press Enter, or use Apps. On touch screens, tap once.</dd></div><div><dt>Ask WebPC Agent</dt><dd>Click WebPC Agent at the bottom left of the taskbar. It opens beside your windows and keeps your chat while it is hidden.</dd></div><div><dt>Arrange your windows</dt><dd>Drag a title bar or its bottom-right corner. Focus a title bar and use arrow keys to move; Shift + arrows resizes. Double-click the title bar to maximize.</dd></div><div><dt>Pick up where you left off</dt><dd>Minimize keeps an app running. Its taskbar button brings it back.</dd></div></dl>
     <h3>Your work stays here</h3>
     <p>Apps that support local saving keep work in this browser on this device. Check each app’s help for its save and export options. Clearing site data or using a different browser won’t carry your work over. Export important work as a backup.</p>
-    <a class="pc-about-link" href="/">Back to Usman’s site ↗</a>
+    <a class="pc-about-link" href="https://usmanshahid.is-a.dev">Made by Usman Shahid ↗</a>
   </div>
 </template>
 <script>import '../../scripts/pc/desktop.js';</script>

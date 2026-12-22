@@ -1,4 +1,16 @@
 ---
-// Standalone preview only: the host site serves its own root and mounts WebPC at /pc/.
+// Root redirect to /pc/, where the WebPC desktop and apps are served.
 ---
-<meta http-equiv="refresh" content="0; url=/pc/" /><a href="/pc/">WebPC</a>
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>WebPC</title>
+    <link rel="canonical" href="https://webpc-app.github.io/pc/" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta http-equiv="refresh" content="0; url=/pc/" />
+  </head>
+  <body>
+    <p><a href="/pc/">Open WebPC</a></p>
+  </body>
+</html>

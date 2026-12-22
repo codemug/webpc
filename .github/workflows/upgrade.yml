@@ -12,6 +12,8 @@ on:
 permissions:
   contents: write # commit upgrades to main and publish latest-dist
   issues: write # keep the "Upgrades that need a human" issue current
+  pages: write
+  id-token: write
 
 concurrency:
   group: upgrade
@@ -21,8 +23,14 @@ jobs:
   upgrade:
     runs-on: ubuntu-latest
     timeout-minutes: 180
+    outputs:
+      pages_uploaded: ${{ steps.upload_pages.outcome == 'success' }}
     steps:
+      # fetch-depth 0 and fetch-tags: publish-dist.sh reads history and version tags.
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          fetch-tags: true
 
       - uses: actions/setup-node@v4
         with:
@@ -62,14 +70,25 @@ jobs:
             echo "pushed=true" >> "$GITHUB_OUTPUT"
           fi
 
-      # Pushes made with the workflow token start no other workflow, so publish here.
-      - name: Build and publish dist for the host site
+      # Pushes made with the workflow token start no other workflow, so publish and deploy here.
+      - name: Build and publish dist for self-hosters
         if: steps.push.outputs.pushed == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           npm run build
           bash scripts/release/publish-dist.sh
+
+      - name: Configure GitHub Pages
+        if: steps.push.outputs.pushed == 'true'
+        uses: actions/configure-pages@v5
+
+      - name: Upload GitHub Pages artifact
+        id: upload_pages
+        if: steps.push.outputs.pushed == 'true'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: ./dist
 
       - name: Update the "Upgrades that need a human" issue
         if: always() && hashFiles('upgrade-report.md') != ''
@@ -88,3 +107,17 @@ jobs:
       - name: Fail the run if an upgrade was reverted
         if: steps.upgrade.outcome == 'failure'
         run: exit 1
+
+  deploy:
+    needs: upgrade
+    if: always() && needs.upgrade.outputs.pages_uploaded == 'true'
+    runs-on: ubuntu-latest
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

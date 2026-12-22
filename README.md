@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="https://usmanshahid.is-a.dev/pc/"><img src="docs/images/hero.png" alt="WebPC desktop with a real Linux terminal drawing a Mandelbrot set in Python, in front of GridCraft and SoundCraft windows" width="100%"></a>
+  <a href="https://webpc-app.github.io/pc/"><img src="docs/images/hero.png" alt="WebPC desktop with a real Linux terminal drawing a Mandelbrot set in Python, in front of GridCraft and SoundCraft windows" width="100%"></a>
 </p>
 
 <h1 align="center">WebPC</h1>
@@ -11,13 +11,13 @@
 </p>
 
 <p align="center">
-  <a href="https://usmanshahid.is-a.dev/pc/"><b>▶&nbsp;Try it live at usmanshahid.is-a.dev/pc</b></a>
+  <a href="https://webpc-app.github.io/pc/"><b>▶&nbsp;Try it live at webpc-app.github.io</b></a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/codemug/webpc/actions/workflows/ci.yml"><img src="https://github.com/codemug/webpc/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
-  <a href="https://github.com/codemug/webpc/actions/workflows/upgrade.yml"><img src="https://github.com/codemug/webpc/actions/workflows/upgrade.yml/badge.svg" alt="Weekly app upgrades"></a>
-  <a href="https://github.com/codemug/webpc/releases/tag/latest-dist"><img src="https://img.shields.io/badge/build-latest--dist-0e7490" alt="Latest build"></a>
+  <a href="https://github.com/webpc-app/webpc-app.github.io/actions/workflows/ci.yml"><img src="https://github.com/webpc-app/webpc-app.github.io/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="https://github.com/webpc-app/webpc-app.github.io/actions/workflows/upgrade.yml"><img src="https://github.com/webpc-app/webpc-app.github.io/actions/workflows/upgrade.yml/badge.svg" alt="Weekly app upgrades"></a>
+  <a href="https://github.com/webpc-app/webpc-app.github.io/releases/tag/latest-dist"><img src="https://img.shields.io/badge/build-latest--dist-0e7490" alt="Latest build"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-16a34a" alt="MIT licence"></a>
 </p>
 
@@ -31,7 +31,7 @@
 - **WebPC Agent, one click away.** A friendly on-device assistant slides in from the taskbar over the right third of the screen. It can read the files you grant, search the web and run code in the Terminal, and it keeps your chat while hidden.
 - **A real desktop feel.** Drag icons anywhere on the desktop, move, resize and maximize windows, and right-click any app to pop it out into its own browser window.
 - **Pinned and verified.** Every upstream release is pinned to an exact version and SHA-256 checksum, and checked before it is unpacked.
-- **Keeps itself current.** Every Monday a workflow looks for new releases, upgrades each app, and runs the unit tests, a full build and a headless smoke check. Only then does it commit to `main`. Anything that needs a person lands in [one tidy issue](https://github.com/codemug/webpc/issues).
+- **Keeps itself current.** Every Monday a workflow looks for new releases, upgrades each app, and runs the unit tests, a full build and a headless smoke check. Only then does it commit to `main`. Anything that needs a person lands in [one tidy issue](https://github.com/webpc-app/webpc-app.github.io/issues).
 - **One file to rule it.** [`catalog.yaml`](catalog.yaml) lists every app and every pin. Set `enabled: false` and the app is gone from the desktop and the build.
 
 ## A look inside
@@ -88,9 +88,10 @@ flowchart LR
   C[catalog.yaml<br/>apps, flags, pins] --> B[npm run build<br/>prepare, verify, prune]
   U[weekly upgrader<br/>bump, test, smoke-check] -->|commits passing apps| C
   B --> CI[CI on main]
+  CI --> P[GitHub Pages<br/>webpc-app.github.io]
   CI --> R[latest-dist release<br/>tarball + SHA-256]
   CI --> D[versioned draft release<br/>next semver tag]
-  R --> H[your site<br/>served at /pc/]
+  R --> H[self-hosted site<br/>served at /pc/]
 ```
 
 1. **[`catalog.yaml`](catalog.yaml)** holds each app's desktop entry, its `enabled` flag and its pinned sources. There are 39 sources, 29 of them on automatic upgrades.
@@ -100,13 +101,13 @@ flowchart LR
    - builds the static site;
    - removes the pages and files of disabled apps;
    - fails if the result exceeds 990 MB (GitHub Pages allows 1 GB).
-3. **CI** runs the tests and the build on every push. On `main` it publishes the result as the [`latest-dist`](https://github.com/codemug/webpc/releases/tag/latest-dist) release and keeps one rolling draft of the next version:
+3. **CI** runs the tests and the build on every push. On `main` it deploys the site to GitHub Pages at [webpc-app.github.io](https://webpc-app.github.io/pc/), publishes the [`latest-dist`](https://github.com/webpc-app/webpc-app.github.io/releases/tag/latest-dist) release tarball, and keeps one rolling draft of the next version:
     - the version is a semver tag, bumped from the commits since the last published release: any `type!:` subject or `BREAKING CHANGE` in a body is a major, any `feat` a minor, otherwise a patch, and the first is `v0.1.0`;
     - on every push the draft's assets are replaced, its target moves to the pushed commit and its notes are rewritten: one line per non-merge commit, newest first, capped at 100 lines;
     - when a feat or a breaking change lands after the draft was cut, its tag and title move to the new version.
 
-   Publishing is manual: un-draft the release in the GitHub UI, or with `gh release edit v0.1.0 --draft=false --repo codemug/webpc`. Publishing creates the version's git tag at the draft's target commit (a draft only holds a pending tag), and a host site can then pin that version.
-4. **A host site** downloads `latest-dist`, checks the checksum and serves it at `/pc/`. [codemug.github.io](https://github.com/codemug/codemug.github.io) does this on every deploy and once a day. `latest-dist` stays the rolling build until the site pins a published version; `webpc-build.json` names the commit, the build time and the version it was built from.
+   Publishing is manual: un-draft the release in the GitHub UI, or with `gh release edit v0.1.0 --draft=false --repo webpc-app/webpc-app.github.io`. Publishing creates the version's git tag at the draft's target commit (a draft only holds a pending tag), and external host sites can pin that version.
+4. **Self-hosting:** anyone can download `latest-dist` (or a published version), check the SHA-256 checksum, and serve `pc/` and `third-party/` from any static host. `webpc-build.json` names the commit, the build time, and the version it was built from.
 
 ## The catalog
 
@@ -173,7 +174,7 @@ npm run test:browser   # Playwright suite against the build (Chromium)
 
 A clean build caches the pinned downloads in `node_modules/.cache/webpc/`.
 
-To host WebPC on your own static site, download `webpc-dist.tar.gz` from [`latest-dist`](https://github.com/codemug/webpc/releases/tag/latest-dist) and verify it against `webpc-dist.tar.gz.sha256`. Then extract it into your build output. It contains `pc/` and `third-party/`.
+To host WebPC on your own static site, download `webpc-dist.tar.gz` from [`latest-dist`](https://github.com/webpc-app/webpc-app.github.io/releases/tag/latest-dist) and verify it against `webpc-dist.tar.gz.sha256`. Then extract it into your build output. It contains `pc/` and `third-party/`.
 
 ## License
 
@@ -190,4 +191,4 @@ WebPC stands on excellent open-source work, including:
 
 Each app's licence, notices and the changes WebPC made are under [`public/third-party/`](public/third-party/), served at `/third-party/`. Integration notes live in [`docs/webpc/`](docs/webpc/), and the window manager design is in [`src/components/pc/DESIGN.md`](src/components/pc/DESIGN.md).
 
-<p align="center"><a href="https://usmanshahid.is-a.dev/pc/"><b>Open WebPC</b></a> · made by <a href="https://usmanshahid.is-a.dev">Usman Shahid</a></p>
+<p align="center"><a href="https://webpc-app.github.io/pc/"><b>Open WebPC</b></a> · made by <a href="https://usmanshahid.is-a.dev">Usman Shahid</a></p>

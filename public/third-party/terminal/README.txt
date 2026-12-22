@@ -17,10 +17,10 @@ The pre-baked data disk template webpc-terminal-data-v1.kwsparse.gz adds
 Python and Node.js to that image (28 Alpine packages, exact versions and
 licences in the release notes). It is downloaded and SHA-256 checked
 from the public release
-https://github.com/codemug/webpc/releases/tag/terminal-data-v1 .
+https://github.com/webpc-app/webpc-app.github.io/releases/tag/terminal-data-v1 .
 See data-template-NOTICES.txt for the package licences and Alpine's
 source pointers (aports branch 3.24-stable).
 
 xterm.js with addon-fit (exact versions are pinned in catalog.yaml at
-https://github.com/codemug/webpc):
+https://github.com/webpc-app/webpc-app.github.io):
 https://github.com/xtermjs/xterm.js -- MIT, see xterm-LICENSE.txt.

@@ -44,7 +44,7 @@ Every run still needs a visible approval click: the prompt shows the source app,
 2. In `catalog.yaml`, move the `unkernel` npm pin and both `pithings/unkernel` `github-release` sources to the new tag, re-pinning the SHA-256 of `distros.json` and `alpine.erofs` from that `distros.json`.
 3. `npm ci`, then re-run `scripts/pc/prepare-terminal.mjs`; it fails until the catalog pins and the installed package agree.
 4. Bump `kernelVersion` in `scripts/pc/terminal/packages.json` to the new version.
-5. If the base image changed, re-prebake the data disk (Node 24, `--experimental-wasm-jspi`), pin the printed template SHA-256 in `packages.json`, publish a new `terminal-data-v*` release asset, and point the `codemug/webpc` source in `catalog.yaml` at it.
+5. If the base image changed, re-prebake the data disk (Node 24, `--experimental-wasm-jspi`), pin the printed template SHA-256 in `packages.json`, publish a new `terminal-data-v*` release asset, and point the `webpc-app/webpc-app.github.io` source in `catalog.yaml` at it.
 
 Kernels are upgraded manually on purpose: unkernel releases almost daily, and the pin, the image, the pre-bake and the browser suite all move together.
 

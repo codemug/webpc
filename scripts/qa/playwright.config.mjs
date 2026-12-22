@@ -5,11 +5,11 @@ import { fileURLToPath } from 'node:url';
 
 // Workers inherit this run ID, so every process in one run shares artifacts,
 // while a second runner cannot delete the first runner's trace files.
-const runId = process.env.CODEMUG_PLAYWRIGHT_RUN_ID ??= `${Date.now()}-${process.pid}`;
+const runId = process.env.WEBPC_PLAYWRIGHT_RUN_ID ??= `${Date.now()}-${process.pid}`;
 
 export default defineConfig({
   testDir: '../../tests/browser',
-  outputDir: join(tmpdir(), 'codemug-playwright-results', runId),
+  outputDir: join(tmpdir(), 'webpc-playwright-results', runId),
   timeout: 30_000,
   workers: 1,
   reporter: 'list',

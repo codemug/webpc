@@ -13,7 +13,7 @@ const root = fileURLToPath(new URL('../../', import.meta.url));
 const catalog = loadCatalog(root);
 if (!isEnabled(catalog, 'terminal')) { console.log('Skipped terminal: disabled in catalog.yaml.'); process.exit(0); }
 const sha = bytes => createHash('sha256').update(bytes).digest('hex');
-const TEMPLATE_REPO = 'codemug/webpc';
+const TEMPLATE_REPO = 'webpc-app/webpc-app.github.io';
 const templateName = 'data-template.kwsparse.gz';
 async function prepareUnkernel() {
   const unkernelOut = join(root, 'public/pc/vendor/unkernel');
